@@ -99,10 +99,38 @@
                 <% } %>
             </div>
 
+            <!-- Admin Override Control Panel -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 p-5 bg-black/30 border border-yellow-500/20 rounded-xl">
+                <div class="space-y-1.5 text-left">
+                    <label class="block text-[8px] font-bold text-yellow-500 uppercase tracking-widest">Override Dispatch Order Status</label>
+                    <select id="statusSelect" class="block w-full px-4 py-2.5 bg-black/60 border border-gray-800 focus:border-yellow-400 rounded-lg text-xs text-white focus:outline-none focus:ring-1 focus:ring-yellow-400/30 transition-all duration-300">
+                        <option value="pending" <%= order.status === 'pending' ? 'selected' : '' %>>Pending</option>
+                        <option value="printed" <%= order.status === 'printed' ? 'selected' : '' %>>Printed</option>
+                        <option value="packed" <%= order.status === 'packed' ? 'selected' : '' %>>Packed</option>
+                        <option value="shipped" <%= order.status === 'shipped' ? 'selected' : '' %>>Shipped</option>
+                        <option value="delivered" <%= order.status === 'delivered' ? 'selected' : '' %>>Delivered</option>
+                    </select>
+                </div>
+
+                <div class="space-y-1.5 text-left">
+                    <label class="block text-[8px] font-bold text-yellow-500 uppercase tracking-widest">Override Payment Status</label>
+                    <div class="flex gap-4">
+                        <select id="paymentStatusSelect" class="block flex-1 px-4 py-2.5 bg-black/60 border border-gray-800 focus:border-yellow-400 rounded-lg text-xs text-white focus:outline-none focus:ring-1 focus:ring-yellow-400/30 transition-all duration-300">
+                            <option value="pending" <%= order.paymentStatus === 'pending' ? 'selected' : '' %>>Pending</option>
+                            <option value="paid" <%= order.paymentStatus === 'paid' ? 'selected' : '' %>>Paid</option>
+                            <option value="failed" <%= order.paymentStatus === 'failed' ? 'selected' : '' %>>Failed</option>
+                        </select>
+                        <button onclick="updateOrderManifest()" class="cyber-btn-gold px-5 py-2.5 rounded-lg text-[9px] font-bold uppercase tracking-wider shrink-0 shadow-[0_0_15px_rgba(245,197,24,0.1)]">
+                            Update Registry
+                        </button>
+                    </div>
+                </div>
+            </div>
+
             <!-- Ledger summary totals -->
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 pt-6 border-t border-gray-900/60 text-xs">
                 
-                <div class="space-y-2 p-4 bg-black/20 border border-gray-900/40 rounded-xl leading-relaxed">
+                <div class="space-y-2 p-4 bg-black/20 border border-gray-900/40 rounded-xl leading-relaxed text-left">
                     <span class="block text-[8px] font-bold text-gray-500 uppercase tracking-widest">Client Dispatch Credentials</span>
                     <p class="text-white font-bold"><%= order.address ? order.address.name : (order.user ? order.user.name : 'Unknown User') %></p>
                     <p class="text-gray-400"><%= order.address ? order.address.street : 'No Street Address' %></p>
@@ -148,6 +176,32 @@
         </div>
 
     </main>
+
+    <script>
+        async function updateOrderManifest() {
+            const status = document.getElementById("statusSelect").value;
+            const paymentStatus = document.getElementById("paymentStatusSelect").value;
+            const orderId = "<%= order._id %>";
+
+            try {
+                const response = await fetch(`/order-details/${orderId}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ status, paymentStatus })
+                });
+
+                if (response.ok) {
+                    alert("Manifest coordinates successfully updated!");
+                    window.location.reload();
+                } else {
+                    const err = await response.json();
+                    alert(err.message || "Failed to update manifest coordinates.");
+                }
+            } catch (error) {
+                alert("Something went wrong. Please try again.");
+            }
+        }
+    </script>
 
 </body>
 </html>
