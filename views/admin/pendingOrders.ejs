@@ -3,73 +3,97 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Pending Orders</title>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap"
-        rel="stylesheet" />
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet" />
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/Glide.js/3.6.0/css/glide.core.min.css" rel="stylesheet" />
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/Glide.js/3.6.0/css/glide.theme.min.css" rel="stylesheet" />
-    <link href="https://ai-public.creatie.ai/gen_page/tailwind-custom.css" rel="stylesheet" />
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/Glide.js/3.6.0/glide.min.js"></script>
-    <script
-        src="https://cdn.tailwindcss.com/3.4.5?plugins=forms@0.5.7,typography@0.5.13,aspect-ratio@0.4.2,container-queries@0.1.1">
-        </script>
-    <script src="https://ai-public.creatie.ai/gen_page/tailwind-config.min.js" data-color="#000000"
-        data-border-radius="medium">
-        </script>
+    <title>Pending Orders Ledger - CS Sports & Nutrition</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    
+    <script src="https://cdn.tailwindcss.com/3.4.16"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    
+    <link rel="stylesheet" href="/styles/index.css">
+    
+    <style>
+        /* QR Code render styling */
+        .qr-wrapper img {
+            display: inline-block !important;
+            border: 4px solid white;
+            border-radius: 4px;
+            padding: 2px;
+        }
+    </style>
 </head>
 
-<body>
-    <!-- Navbar -->
-    <%- include('../components/sidebar.ejs') %>
+<body class="bg-[#060609] text-gray-100 cyber-grid min-h-screen relative overflow-x-hidden" style="display: flex;">
 
-    <main class="mx-auto px-4 sm:px-6 lg:px-8 py-8" style=" margin-left: 254px; width: calc(100% - 254px);">
-        <h1 class="text-2xl font-semibold text-gray-900 mb-6">All Pending Orders</h1>
+    <!-- Sidebar command dock -->
+    <section class="shrink-0">
+        <%- include('../components/sidebar.ejs') %>
+    </section>
 
-        <!-- Filters & Print Button -->
-        <div class="mb-4 flex items-center space-x-3">
-            <button onclick="printPendingOrders()" class="bg-green-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-green-700">
-                <i class="fas fa-print mr-2"></i> Print Pending Orders
+    <!-- Main Command Console -->
+    <main class="flex-1 min-h-screen px-8 py-8 relative z-10 space-y-8" style="margin-left: 254px; width: calc(100% - 254px);">
+        
+        <!-- Header Banner -->
+        <div class="flex flex-col sm:flex-row justify-between items-center gap-6 pb-6 border-b border-gray-900">
+            <div class="text-center sm:text-left space-y-1">
+                <span class="text-[8px] font-bold text-red-500 tracking-widest uppercase bg-red-500/10 px-2 py-0.5 rounded border border-red-500/20 shadow-[0_0_10px_rgba(239,68,68,0.15)]">Pending Queue</span>
+                <h1 class="text-2xl font-extrabold text-white tracking-wide uppercase">PENDING ORDERS</h1>
+                <p class="text-xs text-gray-500 font-semibold uppercase">Review unprinted orders requiring dispatch attention</p>
+            </div>
+            
+            <button onclick="printPendingOrders()" class="cyber-btn-gold px-6 py-3 rounded-lg text-xs font-bold uppercase tracking-widest flex items-center gap-2">
+                <i class="fas fa-print"></i>
+                <span>Print Pending Orders</span>
             </button>
         </div>
 
-        <!-- Orders Table -->
-        <div class="bg-white shadow rounded-lg overflow-hidden p-6">
-            <table class="w-full border-collapse border border-gray-200">
-                <thead>
-                    <tr class="bg-gray-100 text-gray-700">
-                        <th class="border border-gray-300 px-4 py-2">Order ID</th>
-                        <th class="border border-gray-300 px-4 py-2">Customer</th>
-                        <th class="border border-gray-300 px-4 py-2">Total Items</th>
-                        <th class="border border-gray-300 px-4 py-2">Total Price</th>
-                        <th class="border border-gray-300 px-4 py-2">Status</th>
-                        <th class="border border-gray-300 px-4 py-2">QR Code</th>
-                    </tr>
-                </thead>
-                <tbody id="ordersTable">
-                    <% orders.forEach(order => { %>
-                        <tr class="border-b order-row" data-status="<%= order.status %>">
-                            <td class="border border-gray-300 px-4 py-2"><%= order._id %></td>
-                            <td class="border border-gray-300 px-4 py-2"><%= order.user.name %></td>
-                            <td class="border border-gray-300 px-4 py-2"><%= order.products.length %></td>
-                            <td class="border border-gray-300 px-4 py-2">₹<%= order.totalAmount %></td>
-                            <td class="border border-gray-300 px-4 py-2">
-                                <span class="px-3 py-1 rounded-full text-sm font-medium 
-                                    <%= order.status === 'delivered' ? 'bg-green-100 text-green-800' : 
-                                    order.status === 'shipped' ? 'bg-blue-100 text-blue-800' : 
-                                    'bg-yellow-100 text-yellow-800' %>">
-                                    <%= order.status %>
-                                </span>
-                            </td>
-                            <td class="border border-gray-300 px-4 py-2 text-center">
-                                <div id="qr-<%= order._id %>" class="qr-code mx-auto"></div>
-                            </td>
+        <!-- Registry Cards Panel -->
+        <div class="glass-panel p-6 rounded-2xl border border-gray-800/80 shadow-[0_0_40px_rgba(0,0,0,0.5)]">
+            <div class="overflow-x-auto">
+                <table class="w-full text-left text-xs border-collapse">
+                    <thead>
+                        <tr class="border-b border-gray-900 text-gray-400 font-bold uppercase tracking-wider text-[9px]">
+                            <th class="px-6 py-4">Order ID</th>
+                            <th class="px-6 py-4">Customer</th>
+                            <th class="px-6 py-4">Items Count</th>
+                            <th class="px-6 py-4">Amount</th>
+                            <th class="px-6 py-4">Status</th>
+                            <th class="px-6 py-4">QR Manifest</th>
                         </tr>
-                    <% }); %>
-                </tbody>
-            </table>
+                    </thead>
+                    <tbody class="divide-y divide-gray-900/60 font-semibold">
+                        <% orders.forEach(order => { %>
+                            <tr class="order-row hover:bg-white/5 transition-colors duration-200" data-status="<%= order.status %>">
+                                <td class="px-6 py-4">
+                                    <a href="/order/details/<%= order._id %>" class="text-white hover:text-yellow-400 font-mono transition-colors">
+                                        <%= order._id %>
+                                    </a>
+                                </td>
+                                <td class="px-6 py-4 text-gray-300">
+                                    <%= order.user ? order.user.name : 'Unknown Lifter' %>
+                                </td>
+                                <td class="px-6 py-4 text-gray-400 font-mono">
+                                    <%= order.products.length %>
+                                </td>
+                                <td class="px-6 py-4 text-gray-300 font-mono">
+                                    ₹<%= order.totalAmount %>
+                                </td>
+                                <td class="px-6 py-4">
+                                    <span class="text-[8px] font-bold text-yellow-500 tracking-widest uppercase bg-yellow-500/10 px-2 py-0.5 rounded border border-yellow-500/20 shadow-[0_0_10px_rgba(245,197,24,0.15)]">
+                                        <%= order.status %>
+                                    </span>
+                                </td>
+                                <td class="px-6 py-4">
+                                    <div id="qr-<%= order._id %>" class="qr-wrapper flex justify-start items-center"></div>
+                                </td>
+                            </tr>
+                        <% }); %>
+                    </tbody>
+                </table>
+            </div>
         </div>
+
     </main>
 
     <script>
@@ -81,19 +105,11 @@
                 const qrDiv = document.getElementById(`qr-${order._id}`);
                 if (qrDiv) {
                     new QRCode(qrDiv, {
-                        text: `http://192.168.21.198:666/order-details/${order._id}`,
-                        width: 80,
-                        height: 80
+                        text: `https://cssportsnutrition.com/order/details/${order._id}`,
+                        width: 48,
+                        height: 48
                     });
                 }
-            });
-
-            // Filter Orders by Status
-            document.getElementById("statusFilter").addEventListener("change", function () {
-                const selectedStatus = this.value;
-                document.querySelectorAll(".order-row").forEach(row => {
-                    row.style.display = (selectedStatus === "all" || row.dataset.status === selectedStatus) ? "" : "none";
-                });
             });
         });
 
@@ -104,9 +120,9 @@
             printWindow.document.write('<h2>Pending Orders QR Codes</h2>');
 
             document.querySelectorAll(".order-row[data-status='pending']").forEach(row => {
-                let orderId = row.cells[0].innerText;
-                let customer = row.cells[1].innerText;
-                let qrCanvas = row.querySelector(".qr-code canvas");
+                let orderId = row.cells[0].innerText.trim();
+                let customer = row.cells[1].innerText.trim();
+                let qrCanvas = row.querySelector(".qr-wrapper canvas");
 
                 pendingOrders.push(orderId);
 

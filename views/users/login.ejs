@@ -3,139 +3,113 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Login</title>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <title>Login - CS Sports & Nutrition</title>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
   <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
-  <link href="https://ai-public.creatie.ai/gen_page/tailwind-custom.css" rel="stylesheet">
-  <script
-    src="https://cdn.tailwindcss.com/3.4.5?plugins=forms@0.5.7,typography@0.5.13,aspect-ratio@0.4.2,container-queries@0.1.1"></script>
-  <script src="https://ai-public.creatie.ai/gen_page/tailwind-config.min.js" data-color="#000000"
-    data-border-radius="medium"></script>
-    <link rel="stylesheet" href="/styles/toast.css">
-    <script src="/js/toast.js" ></script>
-    <style>
+  
+  <script src="https://cdn.tailwindcss.com/3.4.16"></script>
+  <link rel="stylesheet" href="/styles/index.css">
+  <link rel="stylesheet" href="/styles/toast.css">
+  <script src="/js/toast.js"></script>
+  
+  <style>
     @keyframes fade-in {
-      from {
-        opacity: 0;
-        transform: translateY(10px);
-      }
-
-      to {
-        opacity: 1;
-        transform: translateY(0);
-      }
+      from { opacity: 0; transform: translateY(15px); }
+      to { opacity: 1; transform: translateY(0); }
     }
-
     @keyframes slide-down {
-      from {
-        opacity: 0;
-        transform: translateY(-10px);
-      }
-
-      to {
-        opacity: 1;
-        transform: translateY(0);
-      }
+      from { opacity: 0; transform: translateY(-15px); }
+      to { opacity: 1; transform: translateY(0); }
     }
-
-    @keyframes shake {
-
-      0%,
-      100% {
-        transform: translateX(0);
-      }
-
-      25% {
-        transform: translateX(-5px);
-      }
-
-      75% {
-        transform: translateX(5px);
-      }
-    }
-
-    .animate-fade-in {
-      animation: fade-in 0.6s ease-out;
-    }
-
-    .animate-slide-down {
-      animation: slide-down 0.6s ease-out;
-    }
-
-    .animate-shake {
-      animation: shake 0.5s ease-in-out;
-    }
+    .animate-fade-in { animation: fade-in 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    .animate-slide-down { animation: slide-down 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
   </style>
 </head>
 
-<body class="min-h-screen bg-gray-50 flex items-center justify-center p-4">
+<body class="bg-[#060609] text-gray-100 cyber-grid min-h-screen flex items-center justify-center p-4 relative overflow-hidden">
+  
+  <!-- Ambient glow background blooms -->
+  <div class="absolute top-[-10%] left-[-10%] w-[30rem] h-[30rem] rounded-full bg-yellow-400/5 blur-[120px] pointer-events-none z-0"></div>
+  <div class="absolute bottom-[-10%] right-[-10%] w-[30rem] h-[30rem] rounded-full bg-yellow-400/5 blur-[120px] pointer-events-none z-0"></div>
 
   <%- include('../components/toast.ejs') %>
 
-  <div class="w-full max-w-md animate-fade-in">
-    <div class="bg-white rounded-2xl shadow-xl p-8 space-y-6">
+  <div class="w-full max-w-md animate-fade-in relative z-10">
+    <!-- Brand header -->
+    <div class="text-center mb-8">
+      <a href="/" class="inline-block">
+        <h1 class="text-2xl font-extrabold tracking-widest" style="color: #f5c518; text-shadow: 0 0 12px rgba(245, 197, 24, 0.35);">
+          CS SPORTS & NUTRITION
+        </h1>
+      </a>
+    </div>
+
+    <!-- Login card glass -->
+    <div class="glass-panel p-8 rounded-2xl border border-gray-800/80 shadow-[0_0_50px_rgba(0,0,0,0.8)] space-y-6">
       <div class="text-center">
-        <h1 class="text-2xl font-bold text-gray-900 animate-slide-down">Welcome Back</h1>
-        <p class="mt-2 text-gray-600">Please sign in to continue</p>
+        <h2 class="text-xl font-bold tracking-wide text-white animate-slide-down">WELCOME BACK</h2>
+        <p class="mt-2 text-xs text-gray-400 tracking-wider">SECURE LIFTER ACCESS GATEWAY</p>
       </div>
 
-      <form class="space-y-6" action="/user/login" method="POST" novalidate>
+      <form class="space-y-5" action="/user/login" method="POST" novalidate>
         <div class="space-y-4">
+          <!-- Username Input -->
           <div class="relative">
-            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none"> <i
-                class="fas fa-envelope text-gray-400"></i>
+            <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-gray-500">
+              <i class="fas fa-envelope text-sm"></i>
             </div>
             <input type="email" name="username" id="email" required
-              class="block w-full pl-10 !rounded-button border-gray-300 focus:ring-custom focus:border-custom transition-all"
+              class="block w-full pl-10 pr-4 py-3 bg-black/40 border border-gray-800 rounded-lg text-white placeholder-gray-500 focus:outline-none focus:border-yellow-400 focus:ring-1 focus:ring-yellow-400/30 text-sm transition-all duration-300"
               placeholder="Email address">
-            <div class="hidden absolute inset-y-0 right-3 text-red-500 animate-shake">
-              <i class="fas fa-exclamation-circle"></i>
-            </div>
           </div>
 
+          <!-- Password Input -->
           <div class="relative">
-            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none"> <i
-                class="fas fa-lock text-gray-400"></i>
+            <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-gray-500">
+              <i class="fas fa-lock text-sm"></i>
             </div>
             <input type="password" name="password" id="password" required
-              class="block w-full pl-10 !rounded-button border-gray-300 focus:ring-custom focus:border-custom transition-all"
+              class="block w-full pl-10 pr-12 py-3 bg-black/40 border border-gray-800 rounded-lg text-white placeholder-gray-500 focus:outline-none focus:border-yellow-400 focus:ring-1 focus:ring-yellow-400/30 text-sm transition-all duration-300"
               placeholder="Password">
-               <button type="button" class="absolute inset-y-0 right-0 pr-3 flex items-center">
-              <i class="fas fa-eye text-gray-400 hover:text-gray-600 transition-colors"></i>
+            <button type="button" class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-gray-500 hover:text-yellow-400 transition-colors">
+              <i class="fas fa-eye text-sm hover:text-gray-300 transition-colors"></i>
             </button>
           </div>
         </div>
 
-        <div class="flex items-center justify-between">
+        <div class="flex items-center justify-between text-xs font-semibold">
           <div class="flex items-center">
             <input type="checkbox" id="remember-me" name="remember-me"
-              class="h-4 w-4 !rounded-button text-custom focus:ring-custom border-gray-300"> 
-              <label for="remember-me"
-              class="ml-2 block text-sm text-gray-700">Remember me</label>
-          </div> <a href="/user/forget-password"
-            class="text-sm font-medium text-custom hover:text-custom/80 transition-colors"> Forgot password?
+              class="h-4 w-4 rounded border-gray-800 bg-black text-yellow-400 focus:ring-0 focus:ring-offset-0"> 
+            <label for="remember-me" class="ml-2 block text-gray-400 cursor-pointer">Remember me</label>
+          </div>
+          <a href="/user/forget-password" class="text-yellow-400 hover:text-yellow-300 tracking-wide transition-colors">
+            Forgot password?
           </a>
         </div>
 
         <button type="submit"
-          class="relative w-full !rounded-button bg-custom py-3 text-white font-medium hover:bg-custom/90 focus:outline-none focus:ring-2 focus:ring-custom focus:ring-offset-2 transform transition-all active:scale-95">
-          <span class="flex items-center justify-center">
-            <span>Sign in</span>
-            <span class="hidden ml-2"> <i class="fas fa-circle-notch fa-spin"></i>
-            </span>
-          </span> </button>
+          class="cyber-btn-gold w-full py-3 rounded-lg text-xs font-bold uppercase tracking-widest flex items-center justify-center gap-2">
+          <span>SIGN IN</span>
+          <span class="hidden">
+            <i class="fas fa-circle-notch fa-spin text-sm"></i>
+          </span>
+        </button>
       </form>
 
-      <div class="text-center">
-        <p class="text-sm text-gray-600"> Don't have an account?
-          <a href="/user/signup" class="font-medium text-custom hover:text-custom/80 transition-colors"> Sign up
+      <div class="text-center pt-2">
+        <p class="text-xs text-gray-400">
+          First time here?
+          <a href="/user/signup" class="font-bold text-yellow-400 hover:text-yellow-300 ml-1 transition-colors">
+            CREATE ACCOUNT
           </a>
         </p>
       </div>
     </div>
   </div>
 
-  <script>        document.querySelector('form').addEventListener('submit', function (e) {
+  <script>
+    document.querySelector('form').addEventListener('submit', function (e) {
       e.preventDefault();
       const button = this.querySelector('button[type="submit"]');
       const buttonText = button.querySelector('span:first-child');
@@ -146,7 +120,7 @@
 
       setTimeout(() => {
         this.submit();
-      }, 1500);
+      }, 1200);
     });
 
     document.querySelector('.fa-eye').addEventListener('click', function () {
@@ -162,6 +136,5 @@
       }
     });
   </script>
-  
 </body>
 </html>

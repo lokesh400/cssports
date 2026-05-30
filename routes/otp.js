@@ -28,6 +28,11 @@ router.post('/new/send-otp', async (req, res) => {
     const expirationTime = new Date(Date.now() + 5 * 60 * 1000); // 5 minutes from now
 
     try {
+        const existingUser = await User.findOne({ username: email });
+        if (existingUser) {
+            return res.status(400).json({ message: 'A user with this email is already registered.' });
+        }
+
 
         
         const transporter = nodemailer.createTransport({

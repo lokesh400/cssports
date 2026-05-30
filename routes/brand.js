@@ -57,7 +57,7 @@ const Upload = {
   },
 };
 
-router.get('/add/new/brand', (req,res) => {
+router.get('/add/new/brand', isLoggedIn, isAdmin, (req,res) => {
     res.render('admin/addBrand.ejs')
 })
 
@@ -72,12 +72,11 @@ router.post("/add/new/brand",saveRedirectUrl,isLoggedIn,isAdmin, async (req, res
     req.flash("succes_msg", "New Product Added Successfully !");
     res.redirect("/add/new/brand");
   } catch (error) {
-    console.log(error);
     res.status(500).json({ message: "Upload failed: " + error.message });
   }
 });
 
-router.get('/add/new/category', (req,res) => {
+router.get('/add/new/category', isLoggedIn, isAdmin, (req,res) => {
     res.render('admin/addCategory.ejs')
 })
 
@@ -88,7 +87,6 @@ router.post("/add/new/category",saveRedirectUrl,isLoggedIn,isAdmin, async (req, 
     req.flash("succes_msg", "New Product Added Successfully !");
     res.redirect("/add/new/category");
   } catch (error) {
-    console.log(error);
     res.status(500).json({ message: "Upload failed: " + error.message });
   }
 });

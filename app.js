@@ -121,6 +121,8 @@ const Category = require('./models/Category');
 
 app.get("/", async (req, res) => {
 
+  console.log(req.user);
+
   try {
   const categories = await Category.find();  
   const brands = await Brand.find();  

@@ -3,110 +3,151 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>My Orders</title>
-    <link rel="icon" type="image/png" href="/images/logo.png">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <title>Order Manifest Details - CS Sports & Nutrition</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
-    <script src="https://cdn.tailwindcss.com/3.4.5"></script>
+    
+    <script src="https://cdn.tailwindcss.com/3.4.16"></script>
+    
+    <link rel="stylesheet" href="/styles/index.css">
 </head>
 
-<body class="bg-gray-50 font-sans">
+<body class="bg-[#060609] text-gray-100 cyber-grid min-h-screen relative overflow-x-hidden" style="display: flex;">
 
-    <!-- Navbar -->
-    <nav class="bg-white border-b border-gray-200 shadow-sm">
-        <div class="max-w-8xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex justify-between items-center h-16">
-                <div>
-                    <a href="/" class="text-lg font-semibold text-gray-900">CS Sports & Nutrition</a>
+    <!-- Sidebar command dock -->
+    <section class="shrink-0">
+        <%- include('../components/sidebar.ejs') %>
+    </section>
+
+    <!-- Main Command Console -->
+    <main class="flex-1 min-h-screen px-8 py-8 relative z-10 space-y-8" style="margin-left: 254px; width: calc(100% - 254px);">
+        
+        <!-- Header Banner -->
+        <div class="flex flex-col sm:flex-row justify-between items-center gap-6 pb-6 border-b border-gray-900">
+            <div class="text-center sm:text-left space-y-1">
+                <span class="text-[8px] font-bold text-red-500 tracking-widest uppercase bg-red-500/10 px-2 py-0.5 rounded border border-red-500/20 shadow-[0_0_10px_rgba(239,68,68,0.15)]">Manifest Viewer</span>
+                <h1 class="text-2xl font-extrabold text-white tracking-wide uppercase">ORDER DETAILS</h1>
+                <p class="text-xs text-gray-500 font-semibold uppercase">Inspection of transaction manifests</p>
+            </div>
+            
+            <a href="/admin/orders" class="px-5 py-2.5 bg-black/40 hover:bg-black/60 border border-gray-800 hover:border-yellow-400/50 text-gray-300 hover:text-white rounded-lg text-xs font-bold uppercase tracking-widest transition-all duration-300 flex items-center gap-2">
+                <i class="fas fa-arrow-left"></i>
+                <span>Return Registry</span>
+            </a>
+        </div>
+
+        <!-- Manifest card deck -->
+        <div class="glass-panel p-6 sm:p-8 rounded-2xl border border-gray-800/80 shadow-[0_0_40px_rgba(0,0,0,0.5)] space-y-6">
+            
+            <!-- Manifest Meta header -->
+            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 pb-4 border-b border-gray-900/60">
+                <div class="space-y-1">
+                    <span class="block text-[8px] font-bold text-gray-500 uppercase tracking-widest">Order Hash ID</span>
+                    <span class="block text-sm font-mono font-bold text-white"><%= order._id %></span>
+                </div>
+                <div class="shrink-0">
+                    <% if (order.status === 'pending') { %>
+                        <span class="text-[9px] font-bold text-yellow-400 tracking-widest uppercase bg-yellow-400/10 px-3 py-1 rounded border border-yellow-400/20 shadow-[0_0_10px_rgba(245,197,24,0.15)]">Pending</span>
+                    <% } else if (order.status === 'printed') { %>
+                        <span class="text-[9px] font-bold text-emerald-400 tracking-widest uppercase bg-emerald-500/10 px-3 py-1 rounded border border-emerald-500/20 shadow-[0_0_10px_rgba(16,185,129,0.15)]">Printed</span>
+                    <% } else { %>
+                        <span class="text-[9px] font-bold text-gray-400 tracking-widest uppercase bg-gray-500/10 px-3 py-1 rounded border border-gray-500/20"><%= order.status %></span>
+                    <% } %>
                 </div>
             </div>
-        </div>
-    </nav>
 
-    <!-- Main Content -->
-    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <h1 class="text-2xl font-semibold text-gray-900 mb-6">Admin View</h1>
+            <!-- Product payloads loop -->
+            <div class="space-y-6">
+                <h3 class="text-xs font-bold text-gray-400 uppercase tracking-widest">Payload Items</h3>
 
-    
-                <div class="bg-white shadow-md rounded-lg overflow-hidden p-6 transition duration-300 hover:shadow-lg">
-                  <!-- Header -->
-                  <div class="flex justify-between items-center border-b pb-4">
-                    <div>
-                      <span class="text-sm text-gray-500">Order ID:</span>
-                      <span class="ml-2 text-sm font-semibold text-gray-800"><%= order._id %></span>
+                <% for (let j = 0; j < order.products.length; j++) { %>
+                    <% const item = order.products[j]; %>
+                    <% const prod = item.product; %>
+
+                    <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 p-4 bg-black/40 border border-gray-900 rounded-xl">
+                        
+                        <!-- Details and image -->
+                        <div class="flex items-center gap-4">
+                            <% if (prod && prod.image) { %>
+                                <a href="/show/this/product/<%= prod._id %>" class="shrink-0 block">
+                                    <img src="<%= prod.image %>" alt="Product Image" class="w-14 h-14 object-cover rounded-lg border border-gray-800">
+                                </a>
+                            <% } else { %>
+                                <div class="w-14 h-14 bg-black/80 border border-gray-900 rounded-lg flex items-center justify-center text-gray-600 text-lg shrink-0">
+                                    <i class="fas fa-exclamation-triangle"></i>
+                                </div>
+                            <% } %>
+
+                            <div class="text-xs space-y-1">
+                                <span class="block text-[8px] font-bold text-yellow-500 uppercase tracking-widest"><%= item.size || 'Default Size' %> | <%= item.flavour || 'Default Flavour' %></span>
+                                <h4 class="text-sm font-bold text-white">
+                                    <%= prod ? prod.name : 'Supplement Item No Longer Available (Deleted)' %>
+                                </h4>
+                                <p class="text-gray-500 font-mono">Timestamp: <%= new Date(order.createdAt).toLocaleDateString() %></p>
+                            </div>
+                        </div>
+
+                        <!-- Price and breakdown -->
+                        <div class="text-right text-xs font-mono space-y-0.5">
+                            <span class="block text-gray-500">Qty: <%= item.quantity %></span>
+                            <span class="block text-gray-400">Unit: ₹<%= item.price %></span>
+                            <span class="block font-bold text-white">Total: ₹<%= item.price * item.quantity %></span>
+                        </div>
+
                     </div>
-                    <span class="px-3 py-1 text-sm font-medium rounded-full
-                      <%= order.status === 'Delivered' ? 'bg-green-100 text-green-800' :
-                      order.status === 'Shipped' ? 'bg-blue-100 text-blue-800' :
-                      'bg-yellow-100 text-yellow-800' %>">
-                      <%= order.status %>
-                    </span>
-                  </div>
-          
-                  <!-- Product Details -->
-                  <% for (let j = 0; j < order.products.length; j++) { %>
-                    <div class="mt-4 flex items-start gap-4">
-                      <a href="/show/this/product/<%= order.products[j].product._id %>">
-                        <img src="<%= order.products[j].product.image %>" alt="Product Image" class="w-20 h-20 object-cover rounded-lg shadow-sm">
-                      </a>
-                      <div>
-                        <h3 class="text-base font-medium text-gray-800"> <%= order.products[j].size %> <%= order.products[j].flavour %> Flavoured <%= order.products[j].product.name %></h3>
-                        <p class="text-sm text-gray-500">Ordered on: <%= new Date(order.createdAt).toLocaleDateString() %></p>
-                      </div>
-                      <div class="text-right">
-                        <p class="text-sm text-gray-500">Qty: <%= order.products[j].quantity %></p>
-                        <p class="text-sm font-medium text-gray-800">Price Per Quantity ₹<%= order.products[j].price %></p>
-                        <p class="text-sm font-medium text-gray-800">Product Total ₹<%= order.products[j].price*order.products[j].quantity %></p>
-                      </div>
-                    </div>
+                <% } %>
+            </div>
 
-                  <% } %>
-
-                   <div class="mt-4 flex items-start gap-4">
-                      <div>
-                        <p class="text-sm text-gray-500">Subtotal <%= order.subTotal %> </p>
-                        <p class="text-sm text-gray-500">Delivery Charges <%= order.deliveryCharges %> </p>
-                        <h3 class="text-base font-medium text-gray-800"> Total Amount : <%= order.totalAmount %></h3>
-                      </div>
-                  </div>
-
-                  <!-- Buttons -->
-                  <div class="mt-6 flex items-center justify-between">
-                    <div class="flex gap-4">
-                      <button class="px-4 py-2 text-sm font-medium text-gray-600 border border-gray-300 rounded-lg hover:bg-gray-200">
-                        <i class="fas fa-headset mr-2"></i> Need Help?
-                      </button>
-                      <a href="/get/receipt/<%= order._id %>" target="_blank">
-                        <button class="px-4 py-2 text-sm font-medium text-gray-600 border border-gray-300 rounded-lg hover:bg-gray-200">
-                          <i class="fas fa-download mr-2"></i> Download Receipt
-                        </button>
-                      </a>
-                      <% if (order.status === "Shipped") { %>
-                        <button onclick="trackOrder('<%= order._id %>')"
-                          class="px-4 py-2 text-sm font-medium text-blue-600 border border-blue-600 rounded-lg hover:bg-blue-600 hover:text-white">
-                          <i class="fas fa-truck mr-2"></i> Track Order
-                        </button>
-                      <% } %>
-                    </div>
-                    <button onclick="viewOrderDetails('<%= order._id %>')" 
-                      class="px-4 py-2 text-sm font-medium bg-blue-600 text-white rounded-lg hover:bg-blue-700">
-                      View Details
-                    </button>
-                  </div>
+            <!-- Ledger summary totals -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 pt-6 border-t border-gray-900/60 text-xs">
+                
+                <div class="space-y-2 p-4 bg-black/20 border border-gray-900/40 rounded-xl leading-relaxed">
+                    <span class="block text-[8px] font-bold text-gray-500 uppercase tracking-widest">Client Dispatch Credentials</span>
+                    <p class="text-white font-bold"><%= order.address ? order.address.name : (order.user ? order.user.name : 'Unknown User') %></p>
+                    <p class="text-gray-400"><%= order.address ? order.address.street : 'No Street Address' %></p>
+                    <p class="text-gray-400"><%= order.address ? `${order.address.city}, ${order.address.state} - ${order.address.pincode}` : 'No Address Coordinates' %></p>
                 </div>
-         
 
-          </div>
-          
+                <div class="space-y-2 p-4 bg-black/20 border border-gray-900/40 rounded-xl font-mono text-right flex flex-col justify-center">
+                    <div class="flex justify-between items-center text-gray-500">
+                        <span>Subtotal:</span>
+                        <span>₹<%= order.subTotal %></span>
+                    </div>
+                    <div class="flex justify-between items-center text-gray-500">
+                        <span>Shipping Charges:</span>
+                        <span>₹<%= order.deliveryCharges %></span>
+                    </div>
+                    <div class="flex justify-between items-center text-white font-bold text-sm pt-2 border-t border-gray-900">
+                        <span>Grand Total:</span>
+                        <span class="text-yellow-400">₹<%= order.totalAmount %></span>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Operations buttons actions -->
+            <div class="flex flex-wrap justify-between items-center gap-4 pt-6 border-t border-gray-900/60">
+                <div class="flex flex-wrap gap-3">
+                    <a href="mailto:official.csnutrition@gmail.com" class="px-4 py-2 bg-black/40 hover:bg-black/60 border border-gray-800 hover:border-yellow-400/50 text-gray-300 hover:text-white rounded-lg text-[10px] font-bold uppercase tracking-widest transition-all duration-300 flex items-center gap-1.5">
+                        <i class="fas fa-headset"></i>
+                        <span>Support Ticket</span>
+                    </a>
+                    
+                    <a href="/get/receipt/<%= order._id %>" target="_blank" class="px-4 py-2 bg-black/40 hover:bg-black/60 border border-gray-800 hover:border-yellow-400/50 text-gray-300 hover:text-white rounded-lg text-[10px] font-bold uppercase tracking-widest transition-all duration-300 flex items-center gap-1.5">
+                        <i class="fas fa-download"></i>
+                        <span>Download Invoice</span>
+                    </a>
+                </div>
+
+                <button onclick="window.history.back();" class="cyber-btn-gold px-5 py-2.5 rounded-lg text-[10px] font-bold uppercase tracking-widest flex items-center gap-1.5">
+                    <span>Acknowledge</span>
+                </button>
+            </div>
+
+        </div>
+
     </main>
 
-    <script>
-        function trackOrder(orderId) {
-            alert("Tracking order: " + orderId);
-            // Ideally, redirect to the tracking page
-            window.location.href = "/track-order/" + orderId;
-        }
-    </script>
-<script src="/js/security.js" ></script>
 </body>
 </html>

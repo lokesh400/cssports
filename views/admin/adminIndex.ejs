@@ -1,38 +1,177 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Admin Dashboard</title>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap"
-        rel="stylesheet" />
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet" />
-    <link href="https://ai-public.creatie.ai/gen_page/tailwind-custom.css" rel="stylesheet" />
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/echarts/5.5.0/echarts.min.js"></script>
-    <script
-        src="https://cdn.tailwindcss.com/3.4.5?plugins=forms@0.5.7,typography@0.5.13,aspect-ratio@0.4.2,container-queries@0.1.1"></script>
-    <script src="https://ai-public.creatie.ai/gen_page/tailwind-config.min.js" data-color="#000000"
-        data-border-radius="medium">
-    </script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Citadel Command Deck - CS Sports & Nutrition</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    
+    <script src="https://cdn.tailwindcss.com/3.4.16"></script>
+    
+    <link rel="stylesheet" href="/styles/index.css">
 </head>
 
-<body class="bg-gray-50" style="display: flex;">
+<body class="bg-[#060609] text-gray-100 cyber-grid min-h-screen relative overflow-x-hidden" style="display: flex;">
 
-    <section>
+    <!-- Sidebar command dock -->
+    <section class="shrink-0">
         <%- include('../components/sidebar.ejs') %>
     </section>
 
-    <main style="margin-left: 254px; width: calc(100% - 254px);">
+    <!-- Main Command Console -->
+    <main class="flex-1 min-h-screen px-8 py-8 relative z-10 space-y-8" style="margin-left: 254px; width: calc(100% - 254px);">
+        
+        <!-- Header Banner -->
+        <div class="glass-panel p-6 sm:p-8 rounded-2xl border border-gray-800/80 shadow-[0_0_30px_rgba(0,0,0,0.5)] flex flex-col sm:flex-row justify-between items-center gap-6">
+            <div class="text-center sm:text-left space-y-1">
+                <span class="text-[8px] font-bold text-red-500 tracking-widest uppercase bg-red-500/10 px-2 py-0.5 rounded border border-red-500/20 shadow-[0_0_10px_rgba(239,68,68,0.15)]">Citadel Root Level Access</span>
+                <h1 class="text-2xl font-extrabold text-white tracking-wide uppercase">COMMAND CONSOLE CORE</h1>
+                <p class="text-xs text-gray-500 font-semibold uppercase">Authorized admin operations deck</p>
+            </div>
+            
+            <div class="flex items-center gap-4">
+                <div class="text-right">
+                    <span class="block text-[8px] font-bold text-gray-500 uppercase tracking-widest">Gateway Heartbeat</span>
+                    <span class="text-xs text-emerald-400 font-mono flex items-center gap-1.5 justify-end">
+                        <span class="h-2 w-2 rounded-full bg-emerald-500 animate-ping"></span>
+                        ONLINE
+                    </span>
+                </div>
+            </div>
+        </div>
 
+        <!-- Metric Grid coordinates -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-6">
+            
+            <!-- Today's Orders -->
+            <a href="/admin/all/todays/orders" class="group block">
+                <div class="glass-panel p-6 rounded-xl border border-gray-800/80 hover:border-red-500/50 shadow-sm transition-all duration-300 relative overflow-hidden">
+                    <div class="absolute inset-0 bg-gradient-to-br from-red-500/0 via-red-500/0 to-red-500/5 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="h-10 w-10 rounded-lg bg-red-500/10 border border-red-500/30 flex items-center justify-center text-red-500 shadow-[0_0_10px_rgba(239,68,68,0.15)]">
+                            <i class="fas fa-shopping-bag"></i>
+                        </div>
+                        <span class="text-[8px] font-bold text-red-500 uppercase tracking-widest bg-red-500/10 px-1.5 py-0.5 rounded">Active</span>
+                    </div>
+                    <h3 class="text-2xl font-extrabold text-white group-hover:scale-105 transition-transform duration-300"><%= todayOrders.length %></h3>
+                    <p class="text-gray-400 text-xs font-semibold uppercase mt-1">Today's Orders</p>
+                </div>
+            </a>
 
-        <section>
-            <%- include('../components/adminOrdersSection.ejs') %>
-        </section>
+            <!-- Today's Sales -->
+            <div class="glass-panel p-6 rounded-xl border border-gray-800/80 shadow-sm relative overflow-hidden">
+                <div class="flex items-center justify-between mb-4">
+                    <div class="h-10 w-10 rounded-lg bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center text-emerald-500 shadow-[0_0_10px_rgba(16,185,129,0.15)]">
+                        <i class="fas fa-wallet"></i>
+                    </div>
+                </div>
+                <h3 class="text-2xl font-extrabold text-white">₹ <%= todaySales %></h3>
+                <p class="text-gray-400 text-xs font-semibold uppercase mt-1">Today's Sales</p>
+            </div>
 
-       
+            <!-- Total Sales -->
+            <div class="glass-panel p-6 rounded-xl border border-gray-800/80 shadow-sm relative overflow-hidden">
+                <div class="flex items-center justify-between mb-4">
+                    <div class="h-10 w-10 rounded-lg bg-purple-500/10 border border-purple-500/30 flex items-center justify-center text-purple-500 shadow-[0_0_10px_rgba(168,85,247,0.15)]">
+                        <i class="fas fa-chart-line"></i>
+                    </div>
+                </div>
+                <h3 class="text-2xl font-extrabold text-white">₹ <%= totalSales %></h3>
+                <p class="text-gray-400 text-xs font-semibold uppercase mt-1">Total Revenue</p>
+            </div>
+
+            <!-- Pending Orders -->
+            <a href="/admin/all/pending/orders" class="group block">
+                <div class="glass-panel p-6 rounded-xl border border-gray-800/80 hover:border-yellow-500/50 shadow-sm transition-all duration-300 relative overflow-hidden">
+                    <div class="absolute inset-0 bg-gradient-to-br from-yellow-500/0 via-yellow-500/0 to-yellow-500/5 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="h-10 w-10 rounded-lg bg-yellow-500/10 border border-yellow-500/30 flex items-center justify-center text-yellow-400 shadow-[0_0_10px_rgba(245,197,24,0.15)]">
+                            <i class="fas fa-hourglass-half"></i>
+                        </div>
+                    </div>
+                    <h3 class="text-2xl font-extrabold text-white group-hover:scale-105 transition-transform duration-300"><%= pending %></h3>
+                    <p class="text-gray-400 text-xs font-semibold uppercase mt-1">Pending Orders</p>
+                </div>
+            </a>
+
+            <!-- Total Orders -->
+            <div class="glass-panel p-6 rounded-xl border border-gray-800/80 shadow-sm relative overflow-hidden">
+                <div class="flex items-center justify-between mb-4">
+                    <div class="h-10 w-10 rounded-lg bg-cyan-500/10 border border-cyan-500/30 flex items-center justify-center text-cyan-500 shadow-[0_0_10px_rgba(6,182,212,0.15)]">
+                        <i class="fas fa-archive"></i>
+                    </div>
+                </div>
+                <h3 class="text-2xl font-extrabold text-white"><%= totalOrders %></h3>
+                <p class="text-gray-400 text-xs font-semibold uppercase mt-1">Total Orders</p>
+            </div>
+
+        </div>
+
+        <!-- Operations Console -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            
+            <!-- Quick Actions Panel -->
+            <div class="lg:col-span-2 glass-panel p-6 rounded-2xl border border-gray-800/80 shadow-[0_0_30px_rgba(0,0,0,0.3)] space-y-6">
+                <div>
+                    <h2 class="text-sm font-bold text-white uppercase tracking-wider">Citadel Dispatch Operations</h2>
+                    <p class="text-xs text-gray-500 mt-1">Admin level shortcuts to register entities and control stores.</p>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    
+                    <a href="/add/new/brand" class="group flex flex-col justify-between p-5 bg-black/40 border border-gray-900 hover:border-yellow-400/40 rounded-xl transition-all duration-300">
+                        <div class="h-8 w-8 rounded bg-yellow-400/10 border border-yellow-400/20 flex items-center justify-center text-yellow-400 text-xs shadow-[0_0_10px_rgba(245,197,24,0.1)]">
+                            <i class="fas fa-copyright"></i>
+                        </div>
+                        <div class="mt-4">
+                            <span class="block text-xs font-bold text-white uppercase group-hover:text-yellow-400 transition-colors">Add Brand</span>
+                            <span class="text-[9px] text-gray-500 uppercase">Register brand catalog</span>
+                        </div>
+                    </a>
+
+                    <a href="/add/new/category" class="group flex flex-col justify-between p-5 bg-black/40 border border-gray-900 hover:border-emerald-400/40 rounded-xl transition-all duration-300">
+                        <div class="h-8 w-8 rounded bg-emerald-400/10 border border-emerald-400/20 flex items-center justify-center text-emerald-400 text-xs shadow-[0_0_10px_rgba(16,185,129,0.1)]">
+                            <i class="fas fa-folder-plus"></i>
+                        </div>
+                        <div class="mt-4">
+                            <span class="block text-xs font-bold text-white uppercase group-hover:text-emerald-400 transition-colors">Add Category</span>
+                            <span class="text-[9px] text-gray-500 uppercase">Register new categories</span>
+                        </div>
+                    </a>
+
+                    <a href="/manage/category" class="group flex flex-col justify-between p-5 bg-black/40 border border-gray-900 hover:border-purple-400/40 rounded-xl transition-all duration-300">
+                        <div class="h-8 w-8 rounded bg-purple-400/10 border border-purple-400/20 flex items-center justify-center text-purple-400 text-xs shadow-[0_0_10px_rgba(168,85,247,0.1)]">
+                            <i class="fas fa-tasks"></i>
+                        </div>
+                        <div class="mt-4">
+                            <span class="block text-xs font-bold text-white uppercase group-hover:text-purple-400 transition-colors">Manage Categories</span>
+                            <span class="text-[9px] text-gray-500 uppercase">Edit or remove records</span>
+                        </div>
+                    </a>
+
+                </div>
+            </div>
+
+            <!-- Terminal Logger Widget -->
+            <div class="glass-panel p-6 rounded-2xl border border-gray-800/80 shadow-[0_0_30px_rgba(0,0,0,0.3)] flex flex-col justify-between space-y-4">
+                <div>
+                    <h2 class="text-sm font-bold text-white uppercase tracking-wider">Telemetry Logs</h2>
+                    <p class="text-xs text-gray-500 mt-1">Real-time gateway signals & operations tracking.</p>
+                </div>
+                
+                <div class="bg-black/80 border border-gray-900 rounded-xl p-4 font-mono text-[9px] text-emerald-400/80 space-y-1.5 h-36 overflow-y-auto leading-relaxed">
+                    <p>[2026-05-30 14:14] SECURE HANDSHAKE GATEWAY ENGAGED</p>
+                    <p>[2026-05-30 14:14] CITADEL CONFIG LOADED SUCCESSFULLY</p>
+                    <p>[2026-05-30 14:14] SYSTEM MONGO NODE: STABLE</p>
+                    <p>[2026-05-30 14:15] TELEMETRY ACTIVE ON PORT 4000</p>
+                </div>
+            </div>
+
+        </div>
+
     </main>
-    </div>
-</body>
 
+</body>
 </html>

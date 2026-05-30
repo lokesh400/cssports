@@ -3,105 +3,144 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>My Orders</title>
-    <link rel="icon" type="image/png" href="/images/logo.png">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <title>My Orders - CS Sports & Nutrition</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
-    <script src="https://cdn.tailwindcss.com/3.4.5"></script>
+    
+    <script src="https://cdn.tailwindcss.com/3.4.16"></script>
+    
+    <link rel="stylesheet" href="/styles/index.css">
+    <link rel="stylesheet" href="/styles/toast.css">
+    <script src="/js/toast.js"></script>
 </head>
 
-<body class="bg-gray-50 font-sans">
+<body class="bg-[#060609] text-gray-100 cyber-grid min-h-screen relative overflow-x-hidden">
+
+    <!-- Floating visual visual backgrounds -->
+    <div class="absolute top-[-10%] right-[-10%] w-[30rem] h-[30rem] rounded-full bg-yellow-400/5 blur-[120px] pointer-events-none z-0"></div>
+    <div class="absolute bottom-[-10%] left-[-10%] w-[30rem] h-[30rem] rounded-full bg-yellow-400/5 blur-[120px] pointer-events-none z-0"></div>
 
     <!-- Navbar -->
-    <nav class="bg-white border-b border-gray-200 shadow-sm">
-        <div class="max-w-8xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex justify-between items-center h-16">
-                <div>
-                    <a href="/" class="text-lg font-semibold text-gray-900">CS Sports & Nutrition</a>
-                </div>
-                <a href="/" class="bg-blue-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-blue-700">
-                    <i class="fas fa-shopping-cart mr-2"></i>Continue Shopping
-                </a>
-            </div>
-        </div>
-    </nav>
+    <section class="fixed top-0 left-0 w-full z-50">
+        <%- include('components/navbar.ejs') %>
+    </section>
 
     <!-- Main Content -->
-    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <h1 class="text-2xl font-semibold text-gray-900 mb-6">My Orders</h1>
+    <main class="max-w-5xl mx-auto px-6 pb-24 relative z-10" style="margin-top: 110px;">
+        
+        <!-- Header banner title -->
+        <div class="mb-8">
+            <h1 class="text-3xl font-extrabold tracking-wider text-white uppercase" style="text-shadow: 0 0 15px rgba(255, 255, 255, 0.1);">
+                ORDER ARCHIVE
+            </h1>
+            <p class="text-xs font-bold text-yellow-400/80 tracking-widest mt-1 uppercase">TRACK YOUR PREMIUM INTAKES & SUPPLIES</p>
+        </div>
 
-        <!-- Orders List -->
-        <div class="space-y-6">
+        <!-- Orders Stack -->
+        <div class="space-y-8">
             <% if (orders.length === 0) { %>
-              <p class="text-center text-gray-500 text-lg font-medium">No orders placed yet.</p>
+              <div class="glass-panel p-12 rounded-2xl border border-gray-800/80 text-center space-y-4 shadow-lg">
+                <div class="text-gray-600 text-5xl">
+                    <i class="fas fa-box-open"></i>
+                </div>
+                <h3 class="text-lg font-bold text-white uppercase tracking-wider">No Orders Placed Yet</h3>
+                <p class="text-xs text-gray-400 max-w-sm mx-auto">Your high-performance supplement repository is currently empty. Head over to the catalogue to configure your first order stack!</p>
+                <a href="/" class="inline-block cyber-btn-gold px-6 py-2.5 rounded-lg text-xs font-bold uppercase tracking-widest mt-2">
+                  Configure Order Stack
+                </a>
+              </div>
             <% } else { %>
               <% for (let i = 0; i < orders.length; i++) { %>
-                <div class="bg-white shadow-md rounded-lg overflow-hidden p-6 transition duration-300 hover:shadow-lg">
-                  <!-- Header -->
-                  <div class="flex justify-between items-center border-b pb-4">
-                    <div>
-                      <span class="text-sm text-gray-500">Order ID:</span>
-                      <span class="ml-2 text-sm font-semibold text-gray-800"><%= orders[i]._id %></span>
+                <div class="glass-panel rounded-2xl border border-gray-800/80 shadow-[0_0_30px_rgba(0,0,0,0.5)] overflow-hidden transition-all duration-300 hover:border-gray-700/80">
+                  
+                  <!-- Card Header -->
+                  <div class="px-6 py-4 bg-black/40 border-b border-gray-900/60 flex flex-col sm:flex-row justify-between sm:items-center gap-4">
+                    <div class="space-y-1">
+                      <span class="block text-[8px] font-bold text-gray-500 uppercase tracking-widest">Order ID Signature</span>
+                      <span class="text-xs font-mono font-bold text-gray-300 bg-black/50 px-2 py-1 rounded border border-gray-800"><%= orders[i]._id %></span>
                     </div>
-                    <span class="px-3 py-1 text-sm font-medium rounded-full
-                      <%= orders[i].status === 'Delivered' ? 'bg-green-100 text-green-800' :
-                      orders[i].status === 'Shipped' ? 'bg-blue-100 text-blue-800' :
-                      'bg-yellow-100 text-yellow-800' %>">
+                    
+                    <!-- Neon-lit dynamic status indicators -->
+                    <span class="inline-block px-3.5 py-1 text-[10px] font-bold uppercase tracking-widest rounded-full border
+                      <%= orders[i].status === 'Delivered' ? 'border-emerald-500/30 text-emerald-400 bg-emerald-500/10 shadow-[0_0_10px_rgba(16,185,129,0.15)]' :
+                      orders[i].status === 'Shipped' ? 'border-cyan-500/30 text-cyan-400 bg-cyan-500/10 shadow-[0_0_10px_rgba(6,182,212,0.15)]' :
+                      'border-yellow-500/30 text-yellow-400 bg-yellow-500/10 shadow-[0_0_10px_rgba(245,197,24,0.15)]' %>">
                       <%= orders[i].status %>
                     </span>
                   </div>
           
-                  <!-- Product Details -->
-                  <% for (let j = 0; j < orders[i].products.length; j++) { %>
-                    <div class="mt-4 flex items-start gap-4">
-                      <a href="/show/this/product/<%= orders[i].products[j].product._id %>">
-                        <img src="<%= orders[i].products[j].product.image %>" alt="Product Image" class="w-20 h-20 object-cover rounded-lg shadow-sm">
-                      </a>
-                      <div>
-                        <h3 class="text-base font-medium text-gray-800"> <%= orders[i].products[j].size %> <%= orders[i].products[j].flavour %> Flavoured <%= orders[i].products[j].product.name %></h3>
-                        <p class="text-sm text-gray-500">Ordered on: <%= new Date(orders[i].createdAt).toLocaleDateString() %></p>
+                  <!-- Product Item Listings -->
+                  <div class="p-6 divide-y divide-gray-900/40">
+                    <% for (let j = 0; j < orders[i].products.length; j++) { %>
+                      <div class="py-4 flex flex-col md:flex-row md:items-center justify-between gap-6 first:pt-0 last:pb-0">
+                        <div class="flex items-center gap-4">
+                          <a href="/show/this/product/<%= orders[i].products[j].product._id %>" class="shrink-0">
+                            <img src="<%= orders[i].products[j].product.image %>" alt="Product Image" class="w-16 h-16 object-cover rounded-lg border border-gray-900 shadow-inner">
+                          </a>
+                          <div>
+                            <span class="text-[9px] font-bold text-yellow-400/80 tracking-widest uppercase">
+                                <%= orders[i].products[j].size %> | <%= orders[i].products[j].flavour %>
+                            </span>
+                            <a href="/show/this/product/<%= orders[i].products[j].product._id %>">
+                              <h3 class="text-sm font-bold text-white hover:text-yellow-300 transition-colors">
+                                <%= orders[i].products[j].product.name %>
+                              </h3>
+                            </a>
+                            <p class="text-[10px] text-gray-500 font-semibold mt-0.5">Ordered on: <%= new Date(orders[i].createdAt).toLocaleDateString() %></p>
+                          </div>
+                        </div>
+                        
+                        <!-- Technical Pricing Breakdown -->
+                        <div class="flex justify-between md:text-right gap-6 pt-4 md:pt-0 border-t border-gray-900/40 md:border-t-0">
+                          <div>
+                            <span class="block text-[8px] font-bold text-gray-500 uppercase tracking-widest">Quantity</span>
+                            <span class="text-xs font-bold text-gray-300"><%= orders[i].products[j].quantity %></span>
+                          </div>
+                          <div>
+                            <span class="block text-[8px] font-bold text-gray-500 uppercase tracking-widest">Rate</span>
+                            <span class="text-xs font-bold text-gray-300">₹<%= orders[i].products[j].price %></span>
+                          </div>
+                          <div>
+                            <span class="block text-[8px] font-bold text-gray-500 uppercase tracking-widest">Item Subtotal</span>
+                            <span class="text-xs font-bold text-yellow-400">₹<%= orders[i].products[j].price * orders[i].products[j].quantity %></span>
+                          </div>
+                        </div>
                       </div>
-                      <div class="text-right">
-                        <p class="text-sm text-gray-500">Qty: <%= orders[i].products[j].quantity %></p>
-                        <p class="text-sm font-medium text-gray-800">Price Per Quantity ₹<%= orders[i].products[j].price %></p>
-                        <p class="text-sm font-medium text-gray-800">Product Total ₹<%= orders[i].products[j].price*orders[i].products[j].quantity %></p>
+                    <% } %>
+                  </div>
+
+                  <!-- Financial Ledger Footer -->
+                  <div class="px-6 py-4 bg-black/20 border-t border-gray-900/60 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+                    <div class="grid grid-cols-3 gap-6 text-xs text-gray-400 font-medium">
+                      <div>
+                        <span class="block text-[8px] font-bold text-gray-500 uppercase tracking-widest">Cart Subtotal</span>
+                        <span>₹<%= orders[i].subTotal %></span>
+                      </div>
+                      <div>
+                        <span class="block text-[8px] font-bold text-gray-500 uppercase tracking-widest">Delivery Fee</span>
+                        <span>₹<%= orders[i].deliveryCharges %></span>
+                      </div>
+                      <div>
+                        <span class="block text-[8px] font-bold text-gray-500 uppercase tracking-widest">Grand Total</span>
+                        <span class="text-sm font-extrabold text-white">₹<%= orders[i].totalAmount %></span>
                       </div>
                     </div>
-                  <% } %>
 
-                   <div class="mt-4 flex items-start gap-4">
-                      <div>
-                        <p class="text-sm text-gray-500">Subtotal <%= orders[i].subTotal %> </p>
-                        <p class="text-sm text-gray-500">Delivery Charges <%= orders[i].deliveryCharges %> </p>
-                        <h3 class="text-base font-medium text-gray-800"> Total Amount : <%= orders[i].totalAmount %></h3>
-                      </div>
+                    <!-- Download invoice triggered anchors -->
+                    <a href="/get/receipt/<%= orders[i]._id %>" target="_blank" class="cyber-btn-gold px-4 py-2 rounded-lg text-[10px] font-bold uppercase tracking-widest flex items-center gap-2 shrink-0">
+                      <i class="fas fa-file-invoice text-xs"></i>
+                      <span>Download Receipt</span>
+                    </a>
                   </div>
 
-                  <!-- Buttons -->
-                  <div class="mt-6 flex items-center justify-between">
-                    <div class="flex gap-4">
-                      <a href="/get/receipt/<%= orders[i]._id %>" target="_blank">
-                        <button class="px-4 py-2 text-sm font-medium bg-blue-600 text-white rounded-lg hover:bg-blue-700">
-                          <i class="fas fa-download mr-2"></i> Download Receipt
-                        </button>
-                      </a>
-                  </div>
                 </div>
-                <br>
-                <hr>
               <% } %>
             <% } %>
-          </div>
+        </div>
           
     </main>
 
-    <script>
-        function trackOrder(orderId) {
-            alert("Tracking order: " + orderId);
-            // Ideally, redirect to the tracking page
-            window.location.href = "/track-order/" + orderId;
-        }
-    </script>
-<script src="/js/security.js" ></script>
+  <script src="/js/security.js"></script>
 </body>
 </html>

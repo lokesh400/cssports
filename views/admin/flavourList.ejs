@@ -1,41 +1,90 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <title>All Product Flavours</title>
-  <script src="https://cdn.tailwindcss.com"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Flavours - CS Sports & Nutrition</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    
+    <script src="https://cdn.tailwindcss.com/3.4.16"></script>
+    
+    <link rel="stylesheet" href="/styles/index.css">
 </head>
-<body class="bg-gray-100 py-10 px-4">
 
-  <div class="max-w-7xl mx-auto">
-    <h1 class="text-3xl font-bold mb-6">Manage Product Flavours</h1>
+<body class="bg-[#060609] text-gray-100 cyber-grid min-h-screen relative overflow-x-hidden" style="display: flex;">
 
-    <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
-      <% flavours.forEach(flavour => { %>
-        <div class="bg-white shadow rounded-lg p-4">
-          <img src="<%= flavour.images[0] %>" alt="Image" class="w-full h-40 object-cover rounded-md mb-4" />
+    <!-- Sidebar command dock -->
+    <section class="shrink-0">
+        <%- include('../components/sidebar.ejs') %>
+    </section>
 
-          <h2 class="text-lg font-semibold mb-1"><%= flavour.productId.name %></h2>
-          <p class="text-sm text-gray-600">Flavour: <%= flavour.flavour %></p>
-          <p class="text-sm text-gray-500">id: <%= flavour._id || 'N/A' %></p>
-
-          <div class="mt-4 space-y-1">
-            <p class="text-sm font-medium">Sizes:</p>
-            <ul class="list-disc ml-5 text-sm text-gray-700">
-              <% flavour.sizes.forEach(s => { %>
-                <li><%= s.size %> - ₹<%= s.price %></li>
-              <% }) %>
-            </ul>
-          </div>
-          <a href="/upload/flavour/images/<%= flavour._id %>">
-            <button type="submit" class="mt-4 w-full bg-blue-600 text-white py-2 rounded-md hover:bg-blue-700 transition">
-              Add Images
-            </button>
-          </a>
+    <!-- Main Command Console -->
+    <main class="flex-1 min-h-screen px-8 py-8 relative z-10 space-y-8" style="margin-left: 254px; width: calc(100% - 254px);">
+        
+        <!-- Header Banner -->
+        <div class="pb-6 border-b border-gray-900">
+            <div class="text-center sm:text-left space-y-1">
+                <span class="text-[8px] font-bold text-yellow-500 tracking-widest uppercase bg-yellow-500/10 px-2 py-0.5 rounded border border-yellow-500/20 shadow-[0_0_10px_rgba(245,197,24,0.15)]">Supplement Flavours</span>
+                <h1 class="text-2xl font-extrabold text-white tracking-wide uppercase">MANAGE FLAVOURS</h1>
+                <p class="text-xs text-gray-500 font-semibold uppercase">Manage product variants, sizes, pricing, and visual covers</p>
+            </div>
         </div>
-      <% }) %>
-    </div>
-  </div>
+
+        <!-- Flavour Grid coordinates -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
+            <% flavours.forEach(flavour => { %>
+                <div class="glass-panel p-5 rounded-2xl border border-gray-800/80 shadow-[0_0_20px_rgba(0,0,0,0.3)] hover:border-yellow-400/50 transition-all duration-300 flex flex-col justify-between">
+                    
+                    <div>
+                        <!-- Flavour variant image -->
+                        <% if (flavour.images && flavour.images[0]) { %>
+                            <img src="<%= flavour.images[0] %>" alt="Flavour cover image" class="w-full h-40 object-cover rounded-lg border border-gray-800 mb-4">
+                        <% } else { %>
+                            <div class="w-full h-40 bg-black/40 border border-gray-900 rounded-lg flex items-center justify-center text-gray-600 text-3xl mb-4">
+                                <i class="fas fa-image"></i>
+                            </div>
+                        <% } %>
+
+                        <!-- Meta details -->
+                        <div class="text-xs space-y-1">
+                            <h2 class="text-sm font-bold text-white tracking-wide">
+                                <%= flavour.productId ? flavour.productId.name : 'Unknown Product' %>
+                            </h2>
+                            <p class="text-[8px] font-bold text-yellow-400 tracking-widest uppercase bg-yellow-400/10 px-1.5 py-0.5 rounded border border-yellow-400/20 inline-block">
+                                Flavour: <%= flavour.flavour %>
+                            </p>
+                            <p class="text-[9px] text-gray-500 font-mono">Variant ID: <%= flavour._id || 'N/A' %></p>
+                        </div>
+
+                        <!-- Sizing and pricing listings -->
+                        <div class="mt-4 pt-3 border-t border-gray-900 space-y-1.5 text-xs text-gray-400">
+                            <span class="block text-[8px] font-bold text-gray-500 uppercase tracking-widest">Sizing Manifest</span>
+                            <ul class="space-y-1 font-mono text-[10px]">
+                                <% flavour.sizes.forEach(s => { %>
+                                    <li class="flex justify-between border-b border-gray-900/40 pb-1">
+                                        <span><%= s.size %></span>
+                                        <span class="text-white font-bold">₹<%= s.price %></span>
+                                    </li>
+                                <% }) %>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- Action Trigger Button -->
+                    <a href="/upload/flavour/images/<%= flavour._id %>" class="mt-5 block w-full">
+                        <button class="cyber-btn-gold w-full py-2.5 rounded-lg text-[9px] font-bold uppercase tracking-widest flex items-center justify-center gap-1.5">
+                            <i class="fas fa-images"></i>
+                            <span>Add Images</span>
+                        </button>
+                    </a>
+
+                </div>
+            <% }) %>
+        </div>
+
+    </main>
 
 </body>
 </html>

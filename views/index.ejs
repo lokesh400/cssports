@@ -3,164 +3,135 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>CS Sports And Nutrition</title>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet" />
+  <meta name="description" content="CS Sports & Nutrition - Premium, science-backed fitness supplements and athletic gears built for peak human performance.">
+  <title>CS Sports And Nutrition - Fuel Your Greatness</title>
+  
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
   <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet" />
-  <link href="https://ai-public.creatie.ai/gen_page/tailwind-custom.css" rel="stylesheet" />
-  <script src="https://cdn.tailwindcss.com/3.4.5?plugins=forms@0.5.7,typography@0.5.13,aspect-ratio@0.4.2,container-queries@0.1.1"></script>
-  <script src="https://ai-public.creatie.ai/gen_page/tailwind-config.min.js" data-color="#000000" data-border-radius="medium"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/remixicon/4.6.0/remixicon.min.css">
+  
+  <script src="https://cdn.tailwindcss.com/3.4.16"></script>
   <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-  <script src="https://cdn.tailwindcss.com/3.4.16">
-  </script>
+  
+  <link rel="stylesheet" href="/styles/index.css">
+  
   <style>
-    .carousel::-webkit-scrollbar {
-      display: none;
-      /* Chrome, Safari */
-    }
-
-    .carousel {
-      -ms-overflow-style: none;
-      /* IE and Edge */
-      scrollbar-width: none;
-      /* Firefox */
-    }
-
     @keyframes marquee {
-      0% {
-        transform: translateX(100%);
-      }
-
-      100% {
-        transform: translateX(-100%);
-      }
+      0% { transform: translateX(100%); }
+      100% { transform: translateX(-100%); }
     }
-
     .animate-marquee {
       display: inline-block;
       min-width: 100%;
-      animation: marquee 20s linear infinite;
-    }
-
-    .text-goldenrod {
-      color: goldenrod;
+      animation: marquee 25s linear infinite;
     }
   </style>
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          colors: {
-            primary: "#4f46e5",
-            secondary: "#10b981"
-          },
-          borderRadius: {
-            none: "0px",
-            sm: "4px",
-            DEFAULT: "8px",
-            md: "12px",
-            lg: "16px",
-            xl: "20px",
-            "2xl": "24px",
-            "3xl": "32px",
-            full: "9999px",
-            button: "8px",
-          },
-        },
-      },
-    };
-  </script>
-  <link rel="stylesheet" href="/styles/index.css">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Pacifico&display=swap" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/remixicon/4.6.0/remixicon.min.css">
 </head>
 
-<body class="bg-white">
-  <!-- Header -->
+<body class="bg-[#060609] text-gray-100 cyber-grid relative min-h-screen">
+  
+  <!-- Glowing background blobs -->
+  <div class="absolute top-[20%] left-[-10%] w-[35rem] h-[35rem] rounded-full bg-yellow-400/5 blur-[120px] pointer-events-none z-0"></div>
+  <div class="absolute top-[60%] right-[-10%] w-[40rem] h-[40rem] rounded-full bg-yellow-400/3 blur-[150px] pointer-events-none z-0"></div>
 
+  <!-- Header -->
   <%- include('components/navbar.ejs') %>
 
-  <div class="overflow-hidden bg-black whitespace-nowrap">
-    <div class="inline-block animate-marquee text-goldenrod text-xl font-semibold py-2">
+  <!-- Marquee bar -->
+  <div class="overflow-hidden bg-black/60 border-b border-gray-900/60 whitespace-nowrap py-3 relative z-10">
+    <div class="inline-block animate-marquee marquee-glow text-sm font-bold uppercase tracking-wider">
       🔥 Best Quality Supplements • 100% Genuine Products • Free Shipping on Orders Above ₹999 • Join Our Fitness Revolution Today! 🔥
     </div>
   </div>
 
-  <%- include('components/carousel.ejs') %>
+  <div class="relative z-10 space-y-4">
+    <!-- Hero Slider -->
+    <%- include('components/carousel.ejs') %>
 
-  <section style="width: 95%; margin: auto; border-radius: 10px;" >
-    <video autoplay muted playsinline loop oncontextmenu="return false;" style="margin: auto; width: 100%; height: 100%; margin-bottom: 10px; margin-top: 10px;">
-  <source src="/images/video.mp4" type="video/mp4">
-  </video>
-  </section>
+    <!-- Promo Video Segment -->
+    <section class="py-6" style="width: 95%; margin: auto;">
+      <div class="glass-panel p-2 rounded-2xl border border-gray-800 shadow-[0_0_30px_rgba(0,0,0,0.5)] overflow-hidden">
+        <video autoplay muted playsinline loop oncontextmenu="return false;" class="w-full rounded-xl opacity-90 hover:opacity-100 transition-opacity duration-500">
+          <source src="/images/video.mp4" type="video/mp4">
+        </video>
+      </div>
+    </section>
 
+    <!-- Categories -->
+    <%- include('components/categories.ejs') %>
 
-  <%- include('components/categories.ejs') %>
+    <!-- Promotional banner 1 -->
+    <section class="py-6" style="width: 95%; margin: auto;">
+      <div class="glass-panel p-1 rounded-2xl border border-gray-800/60 overflow-hidden shadow-xl hover:border-yellow-400/30 transition-all duration-500">
+        <img src="/images/m1.webp" alt="Promo banner" class="w-full rounded-xl object-cover">
+      </div>
+    </section>
 
-  <div style=" width: 95%; margin:auto">
-    <img style="width: 100%;" src="/images/m1.webp" alt="">
+    <!-- Featured Section -->
+    <%- include('components/featured.ejs') %>
+
+    <!-- Gym Accessories -->
+    <%- include('components/gymAccessories.ejs') %>
+
+    <!-- Bestselling Protein -->
+    <%- include('components/featuredProtein.ejs') %>
+
+    <!-- Promotional banner 2 -->
+    <section class="py-6" style="width: 95%; margin: auto;">
+      <div class="glass-panel p-1 rounded-2xl border border-gray-800/60 overflow-hidden shadow-xl hover:border-yellow-400/30 transition-all duration-500">
+        <img src="/images/m2.webp" alt="Promo banner" class="w-full rounded-xl object-cover">
+      </div>
+    </section>
+
+    <!-- Bestselling Gainer -->
+    <%- include('components/featuredGainer.ejs') %>
+
+    <!-- Popular Brands -->
+    <%- include('components/brands.ejs') %>
+
+    <!-- Science-Backed Pods (why choose us) -->
+    <%- include('components/whyUs.ejs') %>
+
+    <!-- Reviews testimonials -->
+    <%- include('components/reviews.ejs') %>
+
+    <!-- Newsletter -->
+    <%- include('components/newsletter.ejs') %>
   </div>
 
-  <%- include('components/featured.ejs') %>
-
-  <%- include('components/gymAccessories.ejs') %>
-
-  <%- include('components/featuredProtein.ejs') %>
-
-  <div style=" width: 95%; margin:auto">
-    <img style="width: 100%; border-radius: 10px;" src="/images/m2.webp" alt="">
-  </div>
-
-  <%- include('components/featuredGainer.ejs') %>
-
-  <%- include('components/brands.ejs') %>
-
-  <%- include('components/whyUs.ejs') %>
-
-  <%- include('components/reviews.ejs') %>
-
-  <%- include('components/newsletter.ejs') %>
-
+  <!-- Footer -->
   <%- include('components/footer.ejs') %>
 
-  <button id="backToTop" class="fixed bottom-6 right-6 w-12 h-12 bg-primary text-white rounded-full flex items-center justify-center shadow-lg opacity-0 invisible transition-all duration-300">
-    <i class="ri-arrow-up-line ri-lg"></i>
+  <!-- Back to top button -->
+  <button id="backToTop" class="fixed bottom-6 right-6 w-12 h-12 bg-yellow-400 text-black rounded-full flex items-center justify-center shadow-[0_0_15px_rgba(245,197,24,0.3)] opacity-0 invisible hover:bg-yellow-300 hover:scale-110 active:scale-95 transition-all duration-300 z-50">
+    <i class="ri-arrow-up-line ri-lg font-bold"></i>
   </button>
 
   <script id="carousel-navigation">
     document.addEventListener("DOMContentLoaded", function() {
       const carousels = document.querySelectorAll(".carousel");
-      const prevButtons = document.querySelectorAll(
-        ".carousel + button:first-of-type",
-      );
-      const nextButtons = document.querySelectorAll(".carousel + button + button");
-      carousels.forEach((carousel, index) => {
+      carousels.forEach((carousel) => {
+        const prevButton = carousel.parentElement.querySelector("button:first-of-type");
+        const nextButton = carousel.parentElement.querySelector("button:last-of-type");
         const items = carousel.querySelectorAll(".carousel-item");
-        const itemWidth = items[0].offsetWidth + 24; // width + gap
-        if (prevButtons[index] && nextButtons[index]) {
-          prevButtons[index].addEventListener("click", () => {
-            carousel.scrollBy({
-              left: -itemWidth,
-              behavior: "smooth"
-            });
+        if (items.length > 0 && prevButton && nextButton) {
+          const itemWidth = items[0].offsetWidth + 24; // width + gap
+          prevButton.addEventListener("click", () => {
+            carousel.scrollBy({ left: -itemWidth, behavior: "smooth" });
           });
-          nextButtons[index].addEventListener("click", () => {
-            carousel.scrollBy({
-              left: itemWidth,
-              behavior: "smooth"
-            });
+          nextButton.addEventListener("click", () => {
+            carousel.scrollBy({ left: itemWidth, behavior: "smooth" });
           });
         }
       });
     });
   </script>
+
   <script id="back-to-top">
     document.addEventListener("DOMContentLoaded", function() {
       const backToTopButton = document.getElementById("backToTop");
       window.addEventListener("scroll", () => {
-        if (window.pageYOffset > 300) {
+        if (window.pageYOffset > 400) {
           backToTopButton.classList.remove("opacity-0", "invisible");
           backToTopButton.classList.add("opacity-100", "visible");
         } else {
@@ -169,98 +140,56 @@
         }
       });
       backToTopButton.addEventListener("click", () => {
-        window.scrollTo({
-          top: 0,
-          behavior: "smooth"
-        });
+        window.scrollTo({ top: 0, behavior: "smooth" });
       });
     });
   </script>
+
   <script id="hero-carousel">
     document.addEventListener("DOMContentLoaded", function() {
-      const track = document.querySelector(".carousel-track");
+      const track = document.getElementById("carouselTrack");
       const slides = document.querySelectorAll(".carousel-slide");
       const dots = document.querySelectorAll("[data-slide]");
-      const prevButton = track.parentElement.querySelector(
-        ".ri-arrow-left-s-line",
-      ).parentElement;
-      const nextButton = track.parentElement.querySelector(
-        ".ri-arrow-right-s-line",
-      ).parentElement;
       let currentSlide = 0;
       const slideCount = slides.length;
 
-      function updateCarousel() {
-        track.style.transform = `translateX(-${currentSlide * 100}%)`;
-        dots.forEach((dot, index) => {
-          dot.classList.toggle("bg-white", index === currentSlide);
-          dot.classList.toggle("bg-white/50", index !== currentSlide);
-        });
-      }
-
-      function nextSlide() {
-        currentSlide = (currentSlide + 1) % slideCount;
-        updateCarousel();
-      }
-
-      function prevSlide() {
-        currentSlide = (currentSlide - 1 + slideCount) % slideCount;
-        updateCarousel();
-      }
-      nextButton.addEventListener("click", nextSlide);
-      prevButton.addEventListener("click", prevSlide);
-      dots.forEach((dot, index) => {
-        dot.addEventListener("click", () => {
-          currentSlide = index;
-          updateCarousel();
-        });
-      });
-      let autoplayInterval = setInterval(nextSlide, 5000);
-      const carouselContainer = track.parentElement;
-      carouselContainer.addEventListener("mouseenter", () => {
-        clearInterval(autoplayInterval);
-      });
-      carouselContainer.addEventListener("mouseleave", () => {
-        autoplayInterval = setInterval(nextSlide, 5000);
-      });
-      updateCarousel();
-    });
-  </script>
-  <script id="scroll-animations">
-    document.addEventListener("DOMContentLoaded", function() {
-      const animateElements = document.querySelectorAll(
-        ".benefit-card, .product-card, .category-card, .testimonial-card",
-      );
-      const observer = new IntersectionObserver(
-        (entries) => {
-          entries.forEach((entry) => {
-            if (entry.isIntersecting) {
-              entry.target.classList.add("slide-in");
-              observer.unobserve(entry.target);
+      if (track && slides.length > 0) {
+        function updateCarousel() {
+          track.style.transform = `translateX(-${currentSlide * 100}%)`;
+          dots.forEach((dot, index) => {
+            if (index === currentSlide) {
+              dot.classList.add("bg-yellow-400", "shadow-[0_0_8px_var(--cyber-gold)]");
+              dot.classList.remove("bg-white/40");
+            } else {
+              dot.classList.remove("bg-yellow-400", "shadow-[0_0_8px_var(--cyber-gold)]");
+              dot.classList.add("bg-white/40");
             }
           });
-        }, {
-          threshold: 0.1
-        },
-      );
-      animateElements.forEach((element) => {
-        observer.observe(element);
-      });
+        }
+
+        function nextSlide() {
+          currentSlide = (currentSlide + 1) % slideCount;
+          updateCarousel();
+        }
+
+        dots.forEach((dot, index) => {
+          dot.addEventListener("click", () => {
+            currentSlide = index;
+            updateCarousel();
+          });
+        });
+
+        let autoplayInterval = setInterval(nextSlide, 5000);
+        const carouselContainer = track.parentElement;
+        if (carouselContainer) {
+          carouselContainer.addEventListener("mouseenter", () => clearInterval(autoplayInterval));
+          carouselContainer.addEventListener("mouseleave", () => {
+            autoplayInterval = setInterval(nextSlide, 5000);
+          });
+        }
+        updateCarousel();
+      }
     });
   </script>
-  <script>
-  const track = document.getElementById('carouselTrack');
-  const slides = document.querySelectorAll('.carousel-slide');
-  let index = 0;
-
-  function moveToSlide(i) {
-    track.style.transform = `translateX(-${i * 100}%)`;
-  }
-
-  setInterval(() => {
-    index = (index + 1) % slides.length;
-    moveToSlide(index);
-  }, 3000); // Slide every 5 seconds
-</script>
 </body>
 </html>

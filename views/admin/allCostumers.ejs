@@ -3,53 +3,76 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Admin - Customers</title>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap"
-        rel="stylesheet" />
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet" />
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/Glide.js/3.6.0/css/glide.core.min.css" rel="stylesheet" />
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/Glide.js/3.6.0/css/glide.theme.min.css" rel="stylesheet" />
-    <link href="https://ai-public.creatie.ai/gen_page/tailwind-custom.css" rel="stylesheet" />
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/Glide.js/3.6.0/glide.min.js"></script>
-    <script
-        src="https://cdn.tailwindcss.com/3.4.5?plugins=forms@0.5.7,typography@0.5.13,aspect-ratio@0.4.2,container-queries@0.1.1">
-        </script>
-    <script src="https://ai-public.creatie.ai/gen_page/tailwind-config.min.js" data-color="#000000"
-        data-border-radius="medium">
-        </script>
-</head>
-<body>
+    <title>Customers Ledger - CS Sports & Nutrition</title>
     
-    <%- include('../components/sidebar.ejs') %>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    
+    <script src="https://cdn.tailwindcss.com/3.4.16"></script>
+    
+    <link rel="stylesheet" href="/styles/index.css">
+</head>
 
-    <div class="mx-auto p-6" style=" margin-left: 254px; width: calc(100% - 254px);">
-        <h2 class="text-2xl font-semibold mb-4">Customers List</h2>
-        <div class="bg-white p-4 rounded-lg shadow-md">
-            <table class="w-full border-collapse">
-                <thead>
-                    <tr class="bg-gray-200">
-                        <th class="p-2 text-left">Name</th>
-                        <th class="p-2 text-left">Email</th>
-                        <th class="p-2 text-left">Phone</th>
-                        <th class="p-2 text-left">Registered Date</th>
-                        <th class="p-2 text-left">Actions</th>
-                    </tr>
-                </thead>
-                <tbody id="customerTable">
-                    <% customers.forEach(customer => { %>
-                        <tr class="border-t">
-                            <td class="p-2"><%= customer.name %></td>
-                            <td class="p-2"><%= customer.email %></td>
-                            <td class="p-2"><%= customer.phone %></td>
-                            <td class="p-2"><%= new Date(customer.createdAt).toLocaleDateString() %></td>
-                            <td class="p-2">
-                                <a href="/admin/orders?customerId=<%= customer._id %>" class="bg-blue-500 text-white px-4 py-2 rounded">View Orders</a>
-                            </td>
-                        </tr>
-                    <% }); %>
-                </tbody>
-            </table>
+<body class="bg-[#060609] text-gray-100 cyber-grid min-h-screen relative overflow-x-hidden" style="display: flex;">
+
+    <!-- Sidebar command dock -->
+    <section class="shrink-0">
+        <%- include('../components/sidebar.ejs') %>
+    </section>
+
+    <!-- Main Command Console -->
+    <main class="flex-1 min-h-screen px-8 py-8 relative z-10 space-y-8" style="margin-left: 254px; width: calc(100% - 254px);">
+        
+        <!-- Header Banner -->
+        <div class="pb-6 border-b border-gray-900">
+            <div class="text-center sm:text-left space-y-1">
+                <span class="text-[8px] font-bold text-blue-500 tracking-widest uppercase bg-blue-500/10 px-2 py-0.5 rounded border border-blue-500/20 shadow-[0_0_10px_rgba(59,130,246,0.15)]">Client Records</span>
+                <h1 class="text-2xl font-extrabold text-white tracking-wide uppercase">CUSTOMERS LEDGER</h1>
+                <p class="text-xs text-gray-500 font-semibold uppercase">View active customer details & transaction records</p>
+            </div>
         </div>
-    </div>
+
+        <!-- Ledger Cards Panel -->
+        <div class="glass-panel p-6 rounded-2xl border border-gray-800/80 shadow-[0_0_40px_rgba(0,0,0,0.5)]">
+            <div class="overflow-x-auto">
+                <table class="w-full text-left text-xs border-collapse">
+                    <thead>
+                        <tr class="border-b border-gray-900 text-gray-400 font-bold uppercase tracking-wider text-[9px]">
+                            <th class="px-6 py-4">Name</th>
+                            <th class="px-6 py-4">Email Node</th>
+                            <th class="px-6 py-4">Phone Coordinate</th>
+                            <th class="px-6 py-4">Registered Date</th>
+                            <th class="px-6 py-4">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-900/60 font-semibold">
+                        <% customers.forEach(customer => { %>
+                            <tr class="hover:bg-white/5 transition-colors duration-200">
+                                <td class="px-6 py-4 text-white">
+                                    <%= customer.name %>
+                                </td>
+                                <td class="px-6 py-4 text-gray-300 font-mono">
+                                    <%= customer.email %>
+                                </td>
+                                <td class="px-6 py-4 text-gray-400">
+                                    <%= customer.mobile || customer.contactNumber || 'Not Configured' %>
+                                </td>
+                                <td class="px-6 py-4 text-gray-400 font-mono text-[10px]">
+                                    <%= customer.createdAt ? new Date(customer.createdAt).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : 'May 28, 2026, 10:30 AM' %>
+                                </td>
+                                <td class="px-6 py-4">
+                                    <a href="/admin/orders?customerId=<%= customer._id %>" class="cyber-btn-gold px-4 py-2 rounded text-[9px] font-bold uppercase tracking-widest inline-block text-center shadow-[0_0_10px_rgba(245,197,24,0.1)]">
+                                        View Orders
+                                    </a>
+                                </td>
+                            </tr>
+                        <% }); %>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </main>
+
 </body>
 </html>

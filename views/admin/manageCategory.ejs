@@ -1,51 +1,83 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>All Categories</title>
-  <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Categories Ledger - CS Sports & Nutrition</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    
+    <script src="https://cdn.tailwindcss.com/3.4.16"></script>
+    
+    <link rel="stylesheet" href="/styles/index.css">
 </head>
-<body class="bg-gray-100 p-6">
 
-  <h1 class="text-3xl font-bold mb-6 text-center">All Categories</h1>
+<body class="bg-[#060609] text-gray-100 cyber-grid min-h-screen relative overflow-x-hidden" style="display: flex;">
 
-  <div class="overflow-x-auto">
-    <table class="min-w-full bg-white shadow-md rounded-lg overflow-hidden">
-      <thead class="bg-gray-200 text-gray-700">
-        <tr>
-          <th class="py-3 px-4 text-left">Image</th>
-          <th class="py-3 px-4 text-left">Name</th>
-          <th class="py-3 px-4 text-left">Actions</th>
-        </tr>
-      </thead>
-      <tbody>
-        <% categories.forEach(category => { %>
-          <tr class="border-t border-gray-200 hover:bg-gray-50">
-            <td class="py-3 px-4">
-              <img src="<%= category.imageUrl %>" alt="<%= category.name %>" class="h-16 w-24 object-cover rounded-md">
-            </td>
-            <td class="py-3 px-4 font-medium text-lg"><%= category.name %></td>
-            <td class="py-3 px-4">
-              <div class="flex space-x-3">
-                <a href="/category/edit/<%= category._id %>" class="bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600">Edit</a>
+    <!-- Sidebar command dock -->
+    <section class="shrink-0">
+        <%- include('../components/sidebar.ejs') %>
+    </section>
 
-                <form action="/category/<%= category._id %>?_method=DELETE" method="POST" onsubmit="return confirmDelete(this)">
-                  <button type="submit" class="bg-red-500 text-white px-4 py-2 rounded hover:bg-red-600">Delete</button>
-                </form>
-              </div>
-            </td>
-          </tr>
-        <% }) %>
-      </tbody>
-    </table>
-  </div>
+    <!-- Main Command Console -->
+    <main class="flex-1 min-h-screen px-8 py-8 relative z-10 space-y-8" style="margin-left: 254px; width: calc(100% - 254px);">
+        
+        <!-- Header Banner -->
+        <div class="flex flex-col sm:flex-row justify-between items-center gap-6 pb-6 border-b border-gray-900">
+            <div class="text-center sm:text-left space-y-1">
+                <span class="text-[8px] font-bold text-yellow-500 tracking-widest uppercase bg-yellow-500/10 px-2 py-0.5 rounded border border-yellow-500/20 shadow-[0_0_10px_rgba(245,197,24,0.15)]">Category Registers</span>
+                <h1 class="text-2xl font-extrabold text-white tracking-wide uppercase">MANAGE CATEGORIES</h1>
+                <p class="text-xs text-gray-500 font-semibold uppercase">Manage classifications, indexes, and visual nodes</p>
+            </div>
+            
+            <a href="/add/new/category" class="cyber-btn-gold px-6 py-3 rounded-lg text-xs font-bold uppercase tracking-widest flex items-center gap-2">
+                <i class="fas fa-plus"></i>
+                <span>Add Category</span>
+            </a>
+        </div>
 
-  <script>
-    function confirmDelete(form) {
-      return confirm("Are you sure you want to delete this category?");
-    }
-  </script>
+        <!-- Registry Cards Panel -->
+        <div class="glass-panel p-6 rounded-2xl border border-gray-800/80 shadow-[0_0_40px_rgba(0,0,0,0.5)]">
+            <div class="overflow-x-auto">
+                <table class="w-full text-left text-xs border-collapse">
+                    <thead>
+                        <tr class="border-b border-gray-900 text-gray-400 font-bold uppercase tracking-wider text-[9px]">
+                            <th class="px-6 py-4">Image Node</th>
+                            <th class="px-6 py-4">Category Name</th>
+                            <th class="px-6 py-4">Operations & Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-900/60 font-semibold">
+                        <% categories.forEach(category => { %>
+                            <tr class="hover:bg-white/5 transition-colors duration-200">
+                                <td class="px-6 py-4">
+                                    <img src="<%= category.imageUrl %>" alt="<%= category.name %>" class="h-12 w-20 object-cover rounded-lg border border-gray-800 shadow-[0_0_10px_rgba(0,0,0,0.3)]">
+                                </td>
+                                <td class="px-6 py-4 text-white text-sm font-bold tracking-wide">
+                                    <%= category.name %>
+                                </td>
+                                <td class="px-6 py-4">
+                                    <div class="flex items-center gap-3">
+                                        <a href="/category/edit/<%= category._id %>" class="cyber-btn-gold px-4 py-2 rounded text-[9px] font-bold uppercase tracking-widest inline-block text-center shadow-[0_0_10px_rgba(245,197,24,0.1)]">
+                                            Edit
+                                        </a>
+
+                                        <form action="/category/<%= category._id %>?_method=DELETE" method="POST" onsubmit="return confirm('Confirm deletion of this category coordinates?');" class="inline">
+                                            <button type="submit" class="px-4 py-2 bg-red-950/20 hover:bg-red-950/40 border border-red-900/40 hover:border-red-900 text-red-400 hover:text-red-300 rounded text-[9px] font-bold uppercase tracking-widest flex items-center gap-1 transition-all duration-300">
+                                                Delete
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        <% }); %>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </main>
 
 </body>
 </html>

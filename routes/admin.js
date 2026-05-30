@@ -71,17 +71,28 @@ const Upload = {
 
 
 router.get("/admin",isLoggedIn,isAdmin, async (req, res) => {
-  const orders = await Order.find()
+  const placementFilter = {
+    $or: [
+      { paymentStatus: "paid" },
+      { paymentMode: "Cash On Delivery" }
+    ]
+  };
+
+  const orders = await Order.find(placementFilter)
     .populate("user", "name email")
     .populate("products.product")
     .sort({ createdAt: -1 });
+
   const startOfDay = new Date();
   startOfDay.setHours(0, 0, 0, 0);
   const endOfDay = new Date();
   endOfDay.setHours(23, 59, 59, 999);
+
   const todayOrders = await Order.find({
     createdAt: { $gte: startOfDay, $lte: endOfDay },
+    ...placementFilter
   });
+
   const result = await Order.aggregate([
     {
       $match: {
@@ -97,6 +108,7 @@ router.get("/admin",isLoggedIn,isAdmin, async (req, res) => {
     },
   ]);
   const todaySales = result.length > 0 ? result[0].totalSales : 0;
+
   const result2 = await Order.aggregate([
     {
       $match: { paymentStatus: "paid" }, // Only include paid orders
@@ -109,7 +121,12 @@ router.get("/admin",isLoggedIn,isAdmin, async (req, res) => {
     },
   ]);
   const totalSales = result2.length > 0 ? result2[0].totalSales : 0;
-  const pendingOrders = await Order.find({ status: "pending" });
+
+  const pendingOrders = await Order.find({
+    status: "pending",
+    ...placementFilter
+  });
+
   res.render("admin/adminIndex.ejs", {
     todayOrders,
     todaySales,
@@ -119,22 +136,34 @@ router.get("/admin",isLoggedIn,isAdmin, async (req, res) => {
   });
 });
 
-
-
-// Fetch all orders and send encrypted QR codes
+// Fetch all successful placed orders and send to admin
 router.get("/admin/orders",isLoggedIn,isAdmin, async (req, res) => {
   try {
-    const orders = await Order.find()
-  .populate("user") // populate user
-  .populate("products.product"); // populate nested product reference inside products
-    // const encryptedOrders = orders.map((order) => ({
-    //   ...order.toObject(),
-    //   encryptedId: encryptOrderId(order._id.toString()),
-    // }));
+    const placementFilter = {
+      $or: [
+        { paymentStatus: "paid" },
+        { paymentMode: "Cash On Delivery" }
+      ]
+    };
+    const orders = await Order.find(placementFilter)
+      .populate("user") // populate user
+      .populate("products.product"); // populate nested product reference inside products
     res.render("admin/admin-orders", { orders });
   } catch (error) {
-    console.error("Error fetching orders:", error);
     res.status(500).send("Error fetching orders.");
+  }
+});
+
+// 💳 Separate Audit Transactions log page
+router.get("/admin/transactions", isLoggedIn, isAdmin, async (req, res) => {
+  try {
+    const orders = await Order.find()
+      .populate("user", "name email")
+      .populate("products.product")
+      .sort({ createdAt: -1 });
+    res.render("admin/adminTransactions.ejs", { orders });
+  } catch (error) {
+    res.status(500).send("Error fetching transaction logs.");
   }
 });
 
@@ -179,7 +208,6 @@ router.get("/order/details/:orderId", isLoggedIn, isAdmin, async (req, res) => {
       .populate("user")
       .populate("products.product");
 
-    console.log(order.products)  
     if (!order) {
       return res.status(404).send("Order not found");
     }
@@ -228,11 +256,15 @@ router.get("/admin/orders/count",isLoggedIn,isAdmin, async (req, res) => {
 
 router.post("/order-details/:orderId",isLoggedIn,isAdmin, async (req, res) => {
   try {
-    const { status } = req.body;
-    await Order.findByIdAndUpdate(req.params.orderId, { status });
+    const { status, paymentStatus } = req.body;
+    const updateData = {};
+    if (status) updateData.status = status;
+    if (paymentStatus) updateData.paymentStatus = paymentStatus;
+
+    await Order.findByIdAndUpdate(req.params.orderId, updateData);
     res.json({ success: true });
   } catch (error) {
-    res.json({ success: false, message: "Error updating order status." });
+    res.json({ success: false, message: "Error updating order coordinates." });
   }
 });
 
@@ -240,7 +272,6 @@ router.post("/order-details/:orderId",isLoggedIn,isAdmin, async (req, res) => {
 router.get("/admin/all/costumers",isLoggedIn,isAdmin, async (req, res) => {
   try {
     const costumers = await User.find({ role: "customer" });
-    console.log(costumers);
     res.render("admin/allCostumers.ejs", { customers: costumers });
   } catch (error) {
     console.error("Error fetching order counts:", error);
@@ -251,28 +282,38 @@ router.get("/admin/all/costumers",isLoggedIn,isAdmin, async (req, res) => {
 //all pending orders
 router.get("/admin/all/pending/orders",isLoggedIn,isAdmin, async (req, res) => {
   try {
-    const orders = await Order.find({ status: "pending" });
+    const placementFilter = {
+      $or: [
+        { paymentStatus: "paid" },
+        { paymentMode: "Cash On Delivery" }
+      ]
+    };
+    const orders = await Order.find({ status: "pending", ...placementFilter });
     res.render("admin/pendingOrders.ejs", { orders });
   } catch (error) {
-    console.error("Error fetching order counts:", error);
     res.status(500).json({ error: "Server error" });
   }
 });
 
 //today's orders
-//all pending orders
 router.get("/admin/all/todays/orders",isLoggedIn,isAdmin, async (req, res) => {
   try {
+    const placementFilter = {
+      $or: [
+        { paymentStatus: "paid" },
+        { paymentMode: "Cash On Delivery" }
+      ]
+    };
     const startOfDay = new Date();
     startOfDay.setHours(0, 0, 0, 0);
     const endOfDay = new Date();
     endOfDay.setHours(23, 59, 59, 999);
     const orders = await Order.find({
       createdAt: { $gte: startOfDay, $lte: endOfDay },
+      ...placementFilter
     });
     res.render("admin/todayOrders.ejs", { orders });
   } catch (error) {
-    console.error("Error fetching order counts:", error);
     res.status(500).json({ error: "Server error" });
   }
 });
@@ -349,8 +390,6 @@ router.patch("/admin/update-image/:id",isLoggedIn,isAdmin, upload.single("file")
     fs.unlink(req.file.path, (err) => {
       if (err) {
         console.error("Error deleting local file:", err);
-      } else {
-        console.log("Local file deleted successfully");
       }
     });
     const product = await Product.findById(req.params.id);
@@ -361,7 +400,6 @@ router.patch("/admin/update-image/:id",isLoggedIn,isAdmin, upload.single("file")
     await product.save();
     res.redirect(`/upload-images/${req.params.id}`);
   } catch (error) {
-    console.log(error);
     res.status(500).json({ message: "Upload failed: " + error.message });
   }
 });
@@ -373,12 +411,12 @@ router.post("/admin/delete/:id",isLoggedIn,isAdmin, async (req, res) => {
 });
 
 // Route to display product form
-router.get("/add/new/product", async (req, res) => {
+router.get("/add/new/product", isLoggedIn, isAdmin, async (req, res) => {
   const categories = await Category.find();  
   res.render("admin/addProduct.ejs",{categories}); // Renders views/index.ejs
 });
 
-router.post("/add/new/product", async (req, res) => {
+router.post("/add/new/product", isLoggedIn, isAdmin, async (req, res) => {
   try {
     const { name, description, brand, keywords, category,image } = req.body;
     const keywordsArray = keywords ? keywords.split(",").map((keyword) => keyword.trim()) : [];
@@ -404,10 +442,10 @@ router.post("/add/new/product", async (req, res) => {
     req.flash("succes_msg", "New Product Added Successfully !");
     res.redirect("/add/new/product");
   } catch (error) {
-    console.log(error);
     res.status(500).json({ message: "Upload failed: " + error.message });
   }
 });
+
 
 //specific order
 router.get("/admin/view/this/product/:id", isLoggedIn,isAdmin, async (req, res) => {

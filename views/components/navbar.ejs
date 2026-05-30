@@ -1,107 +1,121 @@
-<nav id="navbar" class="bg-black shadow-md p-4 transition-all duration-300">
-        <div class="max-w-7xl mx-auto flex justify-between items-center">
-            <!-- Logo and Brand -->
-            <div class="flex items-center space-x-4">
-                <img src="/images/logo.png" alt="Logo" class="h-20 w-20">
-                <img src="/images/builder.png" alt="Logo" class="h-20 w-20">
-                <span class="font-bold text-lg text-white" style="color: goldenrod;" ><i>CS Sports & Nutrition</i></span>
+<nav id="navbar" class="glass-nav sticky top-0 left-0 w-full z-50 px-6 py-3 transition-all duration-300">
+    <div class="max-w-7xl mx-auto flex justify-between items-center">
+        <!-- Logo and Brand -->
+        <a href="/" class="flex items-center space-x-3 group">
+            <div class="relative">
+                <img src="/images/logo.png" alt="Logo" class="h-14 w-14 rounded-full border border-gray-800 transition-transform duration-500 group-hover:rotate-12 group-hover:scale-105">
+                <div class="absolute inset-0 rounded-full bg-yellow-400/20 blur opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
             </div>
+            <div class="relative hidden sm:block">
+                <img src="/images/builder.png" alt="Logo" class="h-10 w-10 absolute -top-5 -right-6 opacity-40 group-hover:opacity-80 transition-opacity duration-300">
+                <span class="font-extrabold text-xl tracking-wider text-white bg-clip-text transition-all duration-300 group-hover:text-yellow-300" style="color: #f5c518; text-shadow: 0 0 10px rgba(245, 197, 24, 0.3);">
+                    CS SPORTS & NUTRITION
+                </span>
+            </div>
+        </a>
 
-            <!-- Search Bar (hidden on mobile by default) -->
-            <div id="searchContainer" class="relative hidden md:flex items-center">
-               <form action="/search/products" method="GET" class="flex" >
+        <!-- Search Bar (Desktop) -->
+        <div id="searchContainer" class="relative hidden md:flex items-center w-full max-w-md mx-8">
+            <form action="/search/products" method="GET" class="w-full flex">
                 <div class="relative w-full">
                     <input type="text" name="query"
-                    style="color: goldenrod;"
-                        class="w-full pl-10 pr-12 py-2 border rounded-full focus:ring-custom shadow-sm  hover:bg-white transition-all"
-                        style="background-color: goldenrod;"
-                        placeholder="Search products..." />
-                    <div class="absolute inset-y-0 left-3 flex items-center">
-                        <i class="fas fa-search text-gray-400"></i>
+                        class="w-full pl-10 pr-24 py-2 bg-black/40 border border-gray-800 rounded-full text-white placeholder-gray-500 focus:outline-none focus:border-yellow-400 focus:ring-1 focus:ring-yellow-400/50 hover:bg-black/60 transition-all duration-300"
+                        placeholder="Search supplements, accessories..." />
+                    <div class="absolute inset-y-0 left-3.5 flex items-center pointer-events-none">
+                        <i class="fas fa-search text-gray-500"></i>
                     </div>
                 </div>
                 <button type="submit"
-                    class="absolute right-1 top-1 bottom-1 bg-black text-white px-4 rounded-full text-sm font-medium hover:bg-custom/90 transition-all" style="color: goldenrod;">
+                    class="absolute right-1 top-1 bottom-1 bg-yellow-400 hover:bg-yellow-300 text-black px-5 rounded-full text-xs font-bold tracking-wider uppercase transition-all duration-300">
                     Search
                 </button>
             </form>
-            </div>
-
-            <!-- Icons and Cart -->
-            <div class="flex items-center space-x-3">
-                <!-- Search Icon (Mobile) -->
-                <button id="searchBtnMobile" class="md:hidden p-2 rounded-full text-white hover:bg-gray-600">
-                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" class="h-6 w-6" style="color: goldenrod;" >
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 3a7 7 0 011.528 13.872l7.742 7.742a1 1 0 11-1.414 1.414l-7.742-7.742A7 7 0 1110 3z" style="color: goldenrod;"></path>
-                    </svg>
-                </button>
-
-                <!-- Cart Icon -->
-                <a href="/my/cart">
-                    <button class="p-2 rounded-full text-white hover:bg-gray-600">
-                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" class="h-6 w-6" style="color: goldenrod;">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l3 12h10l3-12h2M6 18h12M9 21h6" style="color: goldenrod;" ></path>
-                    </svg>
-                </button>
-                </a>
-
-                <!-- User Icon -->
-                <a href="/user/details">
-                    <button class="p-2 rounded-full text-white hover:bg-gray-600">
-                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" class="h-6 w-6" style="color: goldenrod;">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14c4.418 0 8 3.582 8 8H4c0-4.418 3.582-8 8-8zM12 2a5 5 0 100 10 5 5 0 000-10z" style="color: goldenrod;"></path>
-                    </svg>
-                </button>
-                </a>
-            </div>
         </div>
-    </nav>
 
-    <!-- Mobile Searchbar (hidden by default) -->
-    <div id="mobileSearch" class="hidden md:hidden fixed top-0 left-0 right-0 bg-black p-4 shadow-lg z-50">
-        <div class="relative">
-            <form action="/search/products" method="GET" class="flex" >
-                <div class="relative w-full">
-                    <input type="text" name="query"
-                    style="color: goldenrod;"
-                        class="w-full pl-10 pr-12 py-2 border rounded-full focus:ring-custom shadow-sm  hover:bg-white transition-all"
-                        style="background-color: goldenrod;"
-                        placeholder="Search products..." />
-                    <div class="absolute inset-y-0 left-3 flex items-center">
-                        <i class="fas fa-search text-gray-400"></i>
-                    </div>
-                </div>
-                <button type="submit"
-                    class="absolute right-1 top-1 bottom-1 bg-black text-white px-4 rounded-full text-sm font-medium hover:bg-custom/90 transition-all" style="color: goldenrod;">
-                    Search
+        <!-- Icons and Actions -->
+        <div class="flex items-center space-x-2">
+            <!-- Search Icon (Mobile) -->
+            <button id="searchBtnMobile" class="md:hidden p-2.5 rounded-full text-gray-400 hover:text-yellow-400 hover:bg-white/5 transition-all duration-300">
+                <i class="fas fa-search text-lg"></i>
+            </button>
+
+            <!-- Cart Icon -->
+            <a href="/my/cart" class="relative group">
+                <button class="p-2.5 rounded-full text-gray-400 hover:text-yellow-400 hover:bg-white/5 transition-all duration-300">
+                    <i class="fas fa-shopping-cart text-lg"></i>
                 </button>
-            </form>
+                <span class="absolute -top-1 -right-1 bg-yellow-400 text-black font-extrabold text-[10px] w-5 h-5 rounded-full flex items-center justify-center border-2 border-[#060609] group-hover:scale-110 transition-transform duration-300">
+                    !
+                </span>
+            </a>
+
+            <!-- User Icon -->
+            <a href="/user/details">
+                <button class="p-2.5 rounded-full text-gray-400 hover:text-yellow-400 hover:bg-white/5 transition-all duration-300">
+                    <i class="fas fa-user text-lg"></i>
+                </button>
+            </a>
+
+            <% if (locals.currUser && locals.currUser.role === 'admin') { %>
+                <!-- Admin Quick Link -->
+                <a href="/admin" title="Admin Control Citadel">
+                    <button class="p-2.5 rounded-full text-red-500 hover:text-red-400 hover:bg-white/5 transition-all duration-300 relative group">
+                        <i class="fas fa-tools text-lg animate-pulse"></i>
+                        <span class="absolute -top-1 -right-1 bg-red-600 text-white font-extrabold text-[8px] px-1 rounded-full border border-[#060609]">
+                            ADM
+                        </span>
+                    </button>
+                </a>
+            <% } %>
         </div>
     </div>
+</nav>
 
-    <script>
-        const searchBtnMobile = document.getElementById('searchBtnMobile');
-        const mobileSearch = document.getElementById('mobileSearch');
-        const navbar = document.getElementById('navbar');
-        const searchContainer = document.getElementById('searchContainer');
-        const searchInput = document.getElementById('searchInput');
+<!-- Mobile Searchbar (hidden by default) -->
+<div id="mobileSearch" class="hidden md:hidden fixed top-0 left-0 right-0 bg-[#060609]/95 backdrop-blur-lg p-4 border-b border-gray-800 z-50 animate-slide-down">
+    <div class="relative">
+        <form action="/search/products" method="GET" class="flex w-full">
+            <div class="relative w-full">
+                <input type="text" name="query"
+                    class="w-full pl-10 pr-24 py-2.5 bg-black/60 border border-gray-800 rounded-full text-white placeholder-gray-500 focus:outline-none focus:border-yellow-400 focus:ring-1 focus:ring-yellow-400/50"
+                    placeholder="Search products..." />
+                <div class="absolute inset-y-0 left-3.5 flex items-center pointer-events-none">
+                    <i class="fas fa-search text-gray-500"></i>
+                </div>
+            </div>
+            <button type="submit"
+                class="absolute right-1 top-1 bottom-1 bg-yellow-400 text-black px-5 rounded-full text-xs font-bold uppercase transition-all duration-300">
+                Search
+            </button>
+        </form>
+    </div>
+</div>
 
-        // Toggle search bar on mobile click
-        searchBtnMobile.addEventListener('click', () => {
-            mobileSearch.classList.toggle('hidden');
-            navbar.classList.toggle('max-w-7xl'); // Increase navbar width on search toggle
-        });
+<script>
+    const searchBtnMobile = document.getElementById('searchBtnMobile');
+    const mobileSearch = document.getElementById('mobileSearch');
+    const navbar = document.getElementById('navbar');
 
-        // Close search when clicking anywhere else (on mobile)
-        window.addEventListener('click', (e) => {
-            if (!e.target.closest('#searchBtnMobile') && !e.target.closest('#mobileSearch') && !e.target.closest('#searchContainer')) {
-                mobileSearch.classList.add('hidden');
-                navbar.classList.remove('max-w-7xl');
-            }
-        });
+    // Toggle search bar on mobile click
+    searchBtnMobile.addEventListener('click', (e) => {
+        e.stopPropagation();
+        mobileSearch.classList.toggle('hidden');
+    });
 
-        // Prevent click from closing search if clicking inside the search bar
-        mobileSearch.addEventListener('click', (e) => {
-            e.stopPropagation();
-        });
-    </script>
+    // Close search when clicking anywhere else (on mobile)
+    window.addEventListener('click', (e) => {
+        if (!e.target.closest('#searchBtnMobile') && !e.target.closest('#mobileSearch')) {
+            mobileSearch.classList.add('hidden');
+        }
+    });
+
+    // Prevent click from closing search if clicking inside the search bar
+    mobileSearch.addEventListener('click', (e) => {
+        e.stopPropagation();
+    });
+</script>
+
+<link rel="stylesheet" href="/styles/toast.css">
+<script src="/js/toast.js"></script>
+<%- include('toast.ejs') %>
+

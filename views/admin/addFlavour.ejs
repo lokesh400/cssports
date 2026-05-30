@@ -1,156 +1,113 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-  <meta charset="UTF-8" />
-  <title>Upload Product</title>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet" />
-  <style>
-    * {
-      box-sizing: border-box;
-    }
-
-    body {
-      font-family: 'Inter', sans-serif;
-      background: linear-gradient(to right, #e3f2fd, #f5f7fa);
-      padding: 40px 20px;
-    }
-
-    .container {
-      max-width: 650px;
-      margin: auto;
-      background: white;
-      padding: 30px 35px;
-      border-radius: 15px;
-      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.1);
-    }
-
-    h2 {
-      text-align: center;
-      color: #333;
-      margin-bottom: 25px;
-    }
-
-    label {
-      font-weight: 600;
-      display: block;
-      margin-top: 20px;
-      color: #444;
-    }
-
-    input,
-    textarea,
-    select {
-      width: 100%;
-      padding: 10px 12px;
-      margin-top: 8px;
-      border-radius: 8px;
-      border: 1px solid #ccc;
-      font-size: 15px;
-      transition: all 0.3s ease;
-    }
-
-    input:focus,
-    textarea:focus,
-    select:focus {
-      border-color: #007bff;
-      outline: none;
-      box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.1);
-    }
-
-    .size-group {
-      display: flex;
-      gap: 15px;
-      margin-top: 10px;
-    }
-
-    .add-btn,
-    .submit-btn {
-      margin-top: 25px;
-      padding: 12px 18px;
-      border: none;
-      border-radius: 8px;
-      font-size: 16px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: background 0.3s ease, transform 0.2s;
-    }
-
-    .add-btn {
-      background-color: #007bff;
-      color: white;
-    }
-
-    .add-btn:hover {
-      background-color: #0056b3;
-    }
-
-    .submit-btn {
-      background-color: #28a745;
-      color: white;
-      width: 100%;
-    }
-
-    .submit-btn:hover {
-      background-color: #218838;
-    }
-
-    input[type="file"] {
-      padding: 8px;
-      background: #f9f9f9;
-      border: 1px dashed #ccc;
-      cursor: pointer;
-    }
-
-    @media (max-width: 500px) {
-      .size-group {
-        flex-direction: column;
-      }
-    }
-  </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add Flavour variant - CS Sports & Nutrition</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    
+    <script src="https://cdn.tailwindcss.com/3.4.16"></script>
+    
+    <link rel="stylesheet" href="/styles/index.css">
 </head>
 
-<body>
-  <div class="container">
-    <h2>Adding Flavour for product : <%= product._id %> </h2>
-    <form action="/add/new/flavour/product" method="POST">
+<body class="bg-[#060609] text-gray-100 cyber-grid min-h-screen relative overflow-x-hidden" style="display: flex;">
 
-      <input type="text" name="productId" value="<%= product._id %>" required readonly>
+    <!-- Sidebar command dock -->
+    <section class="shrink-0">
+        <%- include('../components/sidebar.ejs') %>
+    </section>
 
-      <label>Flavour:</label>
-      <input type="text" name="flavour" required>
+    <!-- Main Command Console -->
+    <main class="flex-1 min-h-screen px-8 py-8 relative z-10 flex flex-col items-center justify-center space-y-8" style="margin-left: 254px; width: calc(100% - 254px);">
+        
+        <!-- Form Container -->
+        <div class="glass-panel p-8 rounded-2xl border border-gray-800/80 shadow-[0_0_50px_rgba(0,0,0,0.8)] max-w-2xl w-full space-y-6">
+            
+            <div class="text-center space-y-1">
+                <span class="text-[8px] font-bold text-yellow-400 tracking-widest uppercase bg-yellow-400/10 px-2 py-0.5 rounded border border-yellow-400/20 shadow-[0_0_10px_rgba(245,197,24,0.15)]">Variant Registry</span>
+                <h1 class="text-xl font-extrabold text-white tracking-wide uppercase">ADD PRODUCT FLAVOUR</h1>
+                <p class="text-xs text-gray-400">Configure new flavour nodes & sizing/pricing coordinates.</p>
+            </div>
 
-      <label>Product Image:</label>
-      <input type="text" name="image" required>
+            <!-- Form -->
+            <form action="/add/new/flavour/product" method="POST" class="space-y-4 text-xs font-semibold text-gray-300">
+                
+                <input type="hidden" name="productId" value="<%= product._id %>">
 
-      <label>Size & Price:</label>
-      <div id="sizes">
-        <div class="size-group">
-          <input type="text" name="sizes[0][size]" placeholder="Size">
-          <input type="text" name="sizes[0][price]" placeholder="Price">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <!-- Flavour -->
+                    <div class="space-y-1">
+                        <label class="block text-[8px] font-bold text-gray-400 uppercase tracking-widest">Flavour Name</label>
+                        <input type="text" name="flavour" required placeholder="e.g. Double Rich Chocolate"
+                            class="block w-full px-4 py-3 bg-black/40 border border-gray-900 rounded-lg text-white placeholder-gray-600 focus:outline-none focus:border-yellow-400 focus:ring-1 focus:ring-yellow-400/30 transition-all duration-300">
+                    </div>
+
+                    <!-- Flavour specific Image -->
+                    <div class="space-y-1">
+                        <label class="block text-[8px] font-bold text-gray-400 uppercase tracking-widest">Flavour Variant Image URL</label>
+                        <input type="text" name="image" required placeholder="e.g. https://domain.com/flavours/chocolate.jpg"
+                            class="block w-full px-4 py-3 bg-black/40 border border-gray-900 rounded-lg text-white placeholder-gray-600 focus:outline-none focus:border-yellow-400 focus:ring-1 focus:ring-yellow-400/30 transition-all duration-300">
+                    </div>
+                </div>
+
+                <!-- Sizes and Pricing Coordinates -->
+                <div class="space-y-3">
+                    <label class="block text-[8px] font-bold text-gray-400 uppercase tracking-widest">Sizing & Pricing Coordinates</label>
+                    
+                    <div id="sizes" class="space-y-2">
+                        <div class="flex gap-4 items-center">
+                            <input type="text" name="sizes[0][size]" placeholder="Size (e.g. 1KG / 2LBS)" required
+                                class="block w-1/2 px-4 py-3 bg-black/40 border border-gray-900 rounded-lg text-white placeholder-gray-600 focus:outline-none focus:border-yellow-400 focus:ring-1 focus:ring-yellow-400/30 transition-all duration-300">
+                            
+                            <input type="text" name="sizes[0][price]" placeholder="Price in ₹" required
+                                class="block w-1/2 px-4 py-3 bg-black/40 border border-gray-900 rounded-lg text-white placeholder-gray-600 focus:outline-none focus:border-yellow-400 focus:ring-1 focus:ring-yellow-400/30 transition-all duration-300">
+                        </div>
+                    </div>
+
+                    <button type="button" onclick="addSize();" 
+                        class="px-4 py-2 bg-black/40 hover:bg-black/60 border border-gray-800 hover:border-yellow-400/50 text-yellow-400 hover:text-yellow-300 rounded-lg text-[9px] font-bold uppercase tracking-widest transition-all duration-300 flex items-center gap-1">
+                        <i class="fas fa-plus"></i>
+                        <span>Add Pricing Node</span>
+                    </button>
+                </div>
+
+                <!-- Action Triggers -->
+                <div class="flex justify-end gap-3 pt-4 border-t border-gray-900">
+                    <button type="button" onclick="window.history.back();"
+                        class="px-5 py-2.5 bg-black/40 hover:bg-black/60 border border-gray-800 hover:border-yellow-400/50 text-gray-300 hover:text-white rounded-lg text-[10px] font-bold uppercase tracking-widest transition-all duration-300">
+                        Cancel
+                    </button>
+                    <button type="submit" class="cyber-btn-gold px-6 py-2.5 rounded-lg text-[10px] font-bold uppercase tracking-widest">
+                        Submit Variant
+                    </button>
+                </div>
+
+            </form>
+
         </div>
-      </div>
-      <button type="button" class="add-btn" onclick="addSize()">+ Add Size</button>
 
-      <button type="submit" class="submit-btn">Submit Product</button>
-    </form>
-  </div>
+    </main>
 
-  <script>
-    let sizeIndex = 1;
+    <!-- Dynamic Coordinate Builders -->
+    <script>
+        let sizeIndex = 1;
 
-    function addSize() {
-      const sizes = document.getElementById('sizes');
-      const group = document.createElement('div');
-      group.className = 'size-group';
-      group.innerHTML = `
-        <input type="text" name="sizes[${sizeIndex}][size]" placeholder="Size">
-        <input type="text" name="sizes[${sizeIndex}][price]" placeholder="Price">
-      `;
-      sizes.appendChild(group);
-      sizeIndex++;
-    }
-  </script>
+        function addSize() {
+            const sizesDiv = document.getElementById('sizes');
+            const newGroup = document.createElement('div');
+            newGroup.className = 'flex gap-4 items-center animate-slide-down';
+            newGroup.innerHTML = `
+                <input type="text" name="sizes[${sizeIndex}][size]" placeholder="Size (e.g. 1KG)" required
+                    class="block w-1/2 px-4 py-3 bg-black/40 border border-gray-900 rounded-lg text-white placeholder-gray-600 focus:outline-none focus:border-yellow-400 focus:ring-1 focus:ring-yellow-400/30 transition-all duration-300">
+                <input type="text" name="sizes[${sizeIndex}][price]" placeholder="Price in ₹" required
+                    class="block w-1/2 px-4 py-3 bg-black/40 border border-gray-900 rounded-lg text-white placeholder-gray-600 focus:outline-none focus:border-yellow-400 focus:ring-1 focus:ring-yellow-400/30 transition-all duration-300">
+            `;
+            sizesDiv.appendChild(newGroup);
+            sizeIndex++;
+        }
+    </script>
 </body>
-
 </html>

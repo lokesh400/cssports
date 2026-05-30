@@ -23,6 +23,10 @@ const OrderSchema = new mongoose.Schema({
   totalAmount: { type: Number },
   status: { type: String, enum: ["pending", "packed", "shipped", "delivered","printed"], default: "pending" },
   paymentMode:String,
+  paymentStatus: { type: String, enum: ["pending", "paid", "failed"], default: "pending" },
+  razorpayOrderId: String,
+  razorpayPaymentId: String,
+  razorpaySignature: String,
   createdAt: { type: Date, default: Date.now }
 });
 

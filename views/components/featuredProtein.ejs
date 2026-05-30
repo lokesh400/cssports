@@ -1,55 +1,84 @@
-<section id="products" class="py-16">
-  <div class="container mx-auto px-4">
-    <h2 class="text-3xl font-bold text-center mb-4">Bestselling Proteins</h2>
+<section id="proteins" class="py-16 relative">
+  <div class="max-w-7xl mx-auto px-6 relative z-10">
+    <div class="text-center mb-12">
+      <h2 class="text-3xl font-extrabold text-white tracking-wider uppercase">
+        Bestselling <span class="text-yellow-400">Proteins</span>
+      </h2>
+      <div class="w-16 h-1 bg-yellow-400 mx-auto mt-3 rounded-full"></div>
+      <p class="text-gray-400 mt-4 max-w-2xl mx-auto text-sm leading-relaxed">
+        Fuel muscle protein synthesis with absolute pure standard isolate, blend, and hydrolyzed whey proteins.
+      </p>
+    </div>
+
     <div class="relative">
-      <div class="overflow-x-auto pb-4 carousel flex gap-6 snap-x">
-
-
-         <% proteins.forEach(p => { %>
-
-        <div class="carousel-item min-w-[280px] sm:min-w-[320px] flex-shrink-0">
-          <div class="product-card bg-white rounded-xl shadow-sm overflow-hidden h-full">
-            <img src="<%= p.image %>" alt="Collagen Peptides" class="w-full h-80 object-cover object-top">
-            <div class="p-6">
-              <div class="flex items-center mb-2">
-                <div class="flex">
-                  <i class="ri-star-fill text-yellow-400"></i>
-                  <i class="ri-star-fill text-yellow-400"></i>
-                  <i class="ri-star-fill text-yellow-400"></i>
-                  <i class="ri-star-fill text-yellow-400"></i>
-                  <i class="ri-star-fill text-yellow-400"></i>
+      <!-- Carousel Track -->
+      <div class="overflow-x-auto pb-6 carousel flex gap-6 snap-x">
+        <% proteins.forEach(p => { %>
+          <div class="carousel-item min-w-[280px] sm:min-w-[310px] flex-shrink-0">
+            <div class="cyber-card flex flex-col justify-between h-full bg-[#0d0e15]/50 border border-gray-800 rounded-xl overflow-hidden hover:border-yellow-400 hover:shadow-[0_0_20px_rgba(245,197,24,0.15)] transition-all duration-300">
+              <div class="relative group aspect-square overflow-hidden bg-black/30">
+                <img src="<%= p.image %>" alt="<%= p.name %>" class="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-500">
+                <div class="absolute top-3 left-3 bg-[#060609]/90 border border-yellow-400/30 px-3 py-1 rounded text-[10px] font-bold text-yellow-400 uppercase tracking-widest flex items-center gap-1.5">
+                  <span class="w-1.5 h-1.5 bg-yellow-400 rounded-full animate-ping"></span>
+                  Isolate
                 </div>
-                <span class="text-gray-500 text-sm ml-2">5</span>
               </div>
-              <h3 class="text-lg font-semibold mb-1" style="color: black;"><%= p.name %></h3>
-              <p class="text-gray-500 text-sm mb-3" style="color: black;"><%= p.brand %></p>
-              <% if (p.flavour) { %>
-              <p style="color: black;">Flavour: <%= p.flavour.flavour %></p>
-              <p style="color: black;">Price: ₹<%= p.flavour.sizes[0].price %></p>
-              <% } %>
-              <div class="flex justify-between items-center">
-                <a href="/show/this/product/<%= p._id %>" class="w-[100%]">
-                  <button class="w-[100%] h-10 bg-yellow-400 text-white rounded-full flex items-center justify-center hover:yellow-400 transition-colors duration-300" style="border-radius: 8px;margin-top: 5px;">
-                    Shop Now
-                  </button>
-                </a>
+              
+              <div class="p-5 flex flex-col justify-between flex-grow">
+                <div>
+                  <div class="flex items-center mb-2">
+                    <div class="flex text-yellow-400 text-sm">
+                      <i class="ri-star-fill"></i>
+                      <i class="ri-star-fill"></i>
+                      <i class="ri-star-fill"></i>
+                      <i class="ri-star-fill"></i>
+                      <i class="ri-star-fill"></i>
+                    </div>
+                    <span class="text-gray-500 text-xs ml-2 font-bold">(5.0)</span>
+                  </div>
+                  <h3 class="text-base font-bold text-white tracking-wide mb-1 leading-snug group-hover:text-yellow-400 transition-colors duration-300">
+                    <%= p.name %>
+                  </h3>
+                  <p class="text-gray-500 text-xs uppercase tracking-widest font-semibold mb-3">
+                    <%= p.brand %>
+                  </p>
+                </div>
+
+                <div class="border-t border-gray-800/80 pt-4 mt-4 space-y-4">
+                  <% if (p.flavour) { %>
+                    <div class="flex justify-between items-center text-xs">
+                      <span class="text-gray-400">Flavor: <strong class="text-gray-200"><%= p.flavour.flavour %></strong></span>
+                      <span class="text-yellow-400 font-bold bg-yellow-400/5 px-2 py-0.5 rounded border border-yellow-400/10">
+                        ₹<%= p.flavour.sizes[0].price %>
+                      </span>
+                    </div>
+                  <% } %>
+                  
+                  <a href="/show/this/product/<%= p._id %>" class="block w-full">
+                    <button class="cyber-btn-gold w-full py-2.5 rounded-lg text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-2">
+                      Shop Now <i class="ri-arrow-right-line"></i>
+                    </button>
+                  </a>
+                </div>
               </div>
             </div>
           </div>
-        </div>
-
         <% }) %>
-        
       </div>
-      <button class="absolute top-1/2 -left-4 transform -translate-y-1/2 w-12 h-12 bg-white shadow-md rounded-full flex items-center justify-center text-gray-700 hover:bg-gray-50 z-10 hidden md:flex">
-        <i class="ri-arrow-left-s-line ri-lg"></i>
+
+      <!-- Arrow Controls -->
+      <button class="absolute top-1/2 -left-5 transform -translate-y-1/2 w-11 h-11 bg-black/80 backdrop-blur border border-gray-800 rounded-full flex items-center justify-center text-gray-400 hover:text-yellow-400 hover:border-yellow-400 z-10 transition-all duration-300 hidden md:flex">
+        <i class="ri-arrow-left-s-line text-xl"></i>
       </button>
-      <button class="absolute top-1/2 -right-4 transform -translate-y-1/2 w-12 h-12 bg-white shadow-md rounded-full flex items-center justify-center text-gray-700 hover:bg-gray-50 z-10 hidden md:flex">
-        <i class="ri-arrow-right-s-line ri-lg"></i>
+      <button class="absolute top-1/2 -right-5 transform -translate-y-1/2 w-11 h-11 bg-black/80 backdrop-blur border border-gray-800 rounded-full flex items-center justify-center text-gray-400 hover:text-yellow-400 hover:border-yellow-400 z-10 transition-all duration-300 hidden md:flex">
+        <i class="ri-arrow-right-s-line text-xl"></i>
       </button>
     </div>
+
     <div class="text-center mt-10">
-      <a href="/search/products?query=PROTEIN" class="inline-block py-3 px-8 bg-white text-primary font-semibold rounded-button border-2 border-primary hover:bg-gray-50 transition-colors duration-300 whitespace-nowrap">View All Products</a>
+      <a href="/search/products?query=PROTEIN" class="cyber-btn-outline inline-block py-3 px-8 text-xs font-extrabold uppercase tracking-wider rounded-lg border border-yellow-400 transition-all duration-300">
+        View All Proteins
+      </a>
     </div>
   </div>
 </section>

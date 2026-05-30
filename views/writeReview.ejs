@@ -1,78 +1,115 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
     <meta charset="UTF-8">
-    <link rel="icon" type="image/png" href="images/logo.png">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Product Review</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Pacifico&display=swap" rel="stylesheet">
+    <title>Write Review - CS Sports & Nutrition</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
-    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <script src="https://cdn.tailwindcss.com/3.4.16"></script>
+    
+    <link rel="stylesheet" href="/styles/index.css">
+    <link rel="stylesheet" href="/styles/toast.css">
+    <script src="/js/toast.js"></script>
+    
+    <style>
+        @keyframes fade-in {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in { animation: fade-in 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    </style>
 </head>
 
-<body class="bg-gray-50">
-    <div class="max-w-2xl w-full mx-auto min-h-screen pb-24 px-4 lg:px-8"> 
-        <header class="bg-white shadow-sm fixed top-0 left-0 right-0 mx-auto w-full max-w-2xl z-10">
-            <div class="px-4 py-4 flex items-center justify-between">
-                <button class="text-gray-700" onclick="history.back()"> 
-                    <i class="fas fa-arrow-left text-lg"></i>
-                </button>
-                <h1 class="text-lg font-medium">Write a Review</h1>
-                <div class="w-8"></div>
-            </div>
-        </header>
+<body class="bg-[#060609] text-gray-100 cyber-grid min-h-screen flex items-center justify-center p-4 relative overflow-hidden">
+    
+    <!-- Glowing layout overlay -->
+    <div class="absolute top-[-10%] right-[-10%] w-[30rem] h-[30rem] rounded-full bg-yellow-400/5 blur-[120px] pointer-events-none z-0"></div>
+    <div class="absolute bottom-[-10%] left-[-10%] w-[30rem] h-[30rem] rounded-full bg-yellow-400/5 blur-[120px] pointer-events-none z-0"></div>
 
-        <main class="pt-16">
-            <div class="bg-white rounded-lg shadow p-5 mb-6">
-                <div class="flex items-center gap-4">
-                    <img src="<%= product.coverPhoto %>" alt="Product" class="w-24 h-24 object-cover rounded-lg">
-                    <div>
-                        <h2 class="font-['Pacifico'] text-xl mb-1"><%= product.name %></h2>
-                        <p class="text-gray-700 font-semibold mt-1">Rs <%= product.price %></p>
+    <%- include('components/toast.ejs') %>
+
+    <div class="w-full max-w-xl animate-fade-in relative z-10">
+        
+        <!-- Navigation back header -->
+        <div class="mb-4">
+            <button onclick="history.back()" class="text-xs font-bold text-gray-400 hover:text-white uppercase tracking-widest flex items-center gap-1.5 transition-colors">
+                <i class="fas fa-arrow-left text-[9px]"></i>
+                <span>Back to product</span>
+            </button>
+        </div>
+
+        <!-- Write review card -->
+        <div class="glass-panel p-8 rounded-2xl border border-gray-800/80 shadow-[0_0_50px_rgba(0,0,0,0.8)] space-y-6">
+            
+            <div class="text-center">
+                <h2 class="text-xl font-bold tracking-wide text-white uppercase">WRITE A PRODUCT REVIEW</h2>
+                <p class="mt-2 text-xs text-gray-400 tracking-wider">SHARE YOUR HIGH-PERFORMANCE EXPERIENCE</p>
+            </div>
+
+            <!-- Product details quick panel -->
+            <div class="p-4 bg-black/40 border border-gray-900 rounded-xl flex items-center gap-4">
+                <img src="<%= product.coverPhoto || product.image %>" alt="<%= product.name %>" class="w-16 h-16 object-cover rounded-lg border border-gray-850 shadow-inner">
+                <div>
+                    <span class="block text-[8px] font-bold text-yellow-400/80 tracking-widest uppercase">Verified Purchase</span>
+                    <h3 class="text-sm font-bold text-white line-clamp-1"><%= product.name %></h3>
+                    <p class="text-xs font-semibold text-gray-400 mt-0.5">Rs <%= product.price %></p>
+                </div>
+            </div>
+
+            <form class="space-y-4" action="/reviews/add/<%= id %>" method="POST">
+                
+                <!-- Name Field -->
+                <div class="space-y-1">
+                    <label class="block text-xs font-bold text-gray-400 uppercase tracking-widest">Your Name</label>
+                    <div class="relative">
+                        <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-gray-500">
+                            <i class="fas fa-user text-sm"></i>
+                        </div>
+                        <input type="text" name="user" required
+                            class="block w-full pl-10 pr-4 py-3 bg-black/40 border border-gray-800 rounded-lg text-white placeholder-gray-500 focus:outline-none focus:border-yellow-400 focus:ring-1 focus:ring-yellow-400/30 text-sm transition-all duration-300" 
+                            placeholder="Enter your name">
                     </div>
                 </div>
-            </div>
 
-            <form class="space-y-6" action="/reviews/add/<%= id %>" method="POST">
-                <div>
-                    <label class="block text-sm font-medium text-gray-700 mb-2">Your Name</label>
-                    <input type="text" name="user" class="w-full px-4 py-3 rounded-lg bg-white border border-gray-300 focus:border-blue-500 focus:ring-1 focus:ring-blue-500 text-sm" placeholder="Enter your name" required>
+                <!-- Rating Selector -->
+                <div class="space-y-1">
+                    <label class="block text-xs font-bold text-gray-400 uppercase tracking-widest">Rating Tier</label>
+                    <div class="relative">
+                        <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-yellow-400">
+                            <i class="fas fa-star text-sm animate-pulse"></i>
+                        </div>
+                        <select name="rating"
+                            class="block w-full pl-10 pr-4 py-3 bg-black/40 border border-gray-800 rounded-lg text-gray-300 focus:outline-none focus:border-yellow-400 focus:ring-1 focus:ring-yellow-400/30 text-sm transition-all duration-300">
+                            <option value="5">⭐⭐⭐⭐⭐ (5 - Elite Performance)</option>
+                            <option value="4">⭐⭐⭐⭐ (4 - Highly Recommended)</option>
+                            <option value="3">⭐⭐⭐ (3 - Good Quality)</option>
+                            <option value="2">⭐⭐ (2 - Average Quality)</option>
+                            <option value="1">⭐ (1 - Underperforming)</option>
+                        </select>
+                    </div>
                 </div>
 
-                <div>
-                    <label class="block text-sm font-medium text-gray-700 mb-2">Rating</label>
-                    <select name="rating" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:border-blue-500 focus:ring-1 focus:ring-blue-500 text-sm">
-                        <option value="5">⭐ 5</option>
-                        <option value="4">⭐ 4</option>
-                        <option value="3">⭐ 3</option>
-                        <option value="2">⭐ 2</option>
-                        <option value="1">⭐ 1</option>
-                    </select>
-                </div>
-
-                <div>
-                    <label class="block text-sm font-medium text-gray-700 mb-2">Your Review</label>
-                    <textarea name="comment" class="w-full px-4 py-3 rounded-lg bg-white border border-gray-300 focus:border-blue-500 focus:ring-1 focus:ring-blue-500 text-sm resize-none" rows="4" placeholder="Share your experience with this product..." required></textarea>
+                <!-- Comment Textarea -->
+                <div class="space-y-1">
+                    <label class="block text-xs font-bold text-gray-400 uppercase tracking-widest">Your Review</label>
+                    <textarea name="comment" required rows="4" maxlength="500"
+                        class="block w-full px-4 py-3 bg-black/40 border border-gray-800 rounded-lg text-white placeholder-gray-500 focus:outline-none focus:border-yellow-400 focus:ring-1 focus:ring-yellow-400/30 text-sm transition-all duration-300 resize-none" 
+                        placeholder="Share your detailed experience, muscle gains, mixability, or taste profiles..."></textarea>
                     <div class="flex justify-end mt-1">
-                        <span class="text-xs text-gray-500">0/500</span>
+                        <span class="text-[9px] font-mono text-gray-500 font-bold uppercase tracking-wider">Max 500 characters</span>
                     </div>
                 </div>
 
-                <div>
-                    <label class="block text-sm font-medium text-gray-700 mb-2">Add Photos (Optional)</label>
-                    <div class="grid grid-cols-4 gap-2">
-                        <button type="button" class="aspect-square rounded-lg border-2 border-dashed border-gray-300 flex items-center justify-center bg-gray-50">
-                            <i class="fas fa-camera text-gray-400"></i>
-                        </button>
-                    </div>
-                </div>
-
-                <button type="submit" class="w-full bg-blue-600 text-white py-3 rounded-lg font-semibold hover:bg-blue-700 transition">Submit Review</button>
+                <!-- Submit review btn -->
+                <button type="submit" class="cyber-btn-gold w-full py-3 rounded-lg text-xs font-bold uppercase tracking-widest flex items-center justify-center gap-2 mt-2">
+                    <i class="fas fa-paper-plane text-xs"></i>
+                    <span>Submit Review Feedback</span>
+                </button>
             </form>
-        </main>
+        </div>
     </div>
     <script src="/js/security.js" ></script>
 </body>

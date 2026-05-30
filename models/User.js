@@ -25,7 +25,7 @@ const UserSchema = new mongoose.Schema({
     name:String
   },
   mobile: String
-});
+}, { timestamps: true });
 
 UserSchema.plugin(passportLocalMongoose);
 

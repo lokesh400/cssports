@@ -37,9 +37,27 @@ async function initiatePayment(userId, amount) {
                 email: CURRENT_USER.email, // Use the injected variable
                 contact: CURRENT_USER.mobile // Use the injected variable
             },
+            modal: {
+                ondismiss: async function() {
+                    // Update order status to failed on modal close
+                    await fetch('/cart/payment-failed', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ orderId: order.orderId })
+                    });
+                }
+            },
             theme: { color: '#28a745' }
         };
         const rzp = new Razorpay(options);
+        rzp.on('payment.failed', async function (response) {
+            await fetch('/cart/payment-failed', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ orderId: order.orderId })
+            });
+            alert('Payment failed. Please try again.');
+        });
         rzp.open();
     } catch (error) {
         console.error('Error during payment:', error);

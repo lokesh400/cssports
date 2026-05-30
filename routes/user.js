@@ -6,6 +6,7 @@ const nodemailer = require("nodemailer");
 const passportLocalMongoose = require("passport-local-mongoose");
 const Otp = require("../models/Otp");
 const NewsLetter = require("../models/NewsLetter.js");
+const Query = require("../models/Query");
 const {
   isLoggedIn,
   saveRedirectUrl,
@@ -304,6 +305,18 @@ router.post("/add/new/query", async (req, res) => {
 router.get("/details",saveRedirectUrl,isLoggedIn, async (req, res) => {
   const user = req.user;
   res.render("users/userDetails.ejs", { user });
+});
+
+router.get("/contact-us", (req, res) => {
+  res.render("users/contactus.ejs");
+});
+
+router.get("/privacy-policy", (req, res) => {
+  res.render("users/privacy-policy.ejs");
+});
+
+router.get("/terms-and-conditions", (req, res) => {
+  res.render("users/terms-and-conditions.ejs");
 });
 
 router.post("/subscribe/to/newsletter", async (req, res) => {

@@ -1,124 +1,168 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>My Profile</title>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <title>My Profile - CS Sports & Nutrition</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
-    <link href="https://ai-public.creatie.ai/gen_page/tailwind-custom.css" rel="stylesheet">
-    <script
-        src="https://cdn.tailwindcss.com/3.4.5?plugins=forms@0.5.7,typography@0.5.13,aspect-ratio@0.4.2,container-queries@0.1.1"></script>
-    <script src="https://ai-public.creatie.ai/gen_page/tailwind-config.min.js" data-color="#000000"
-        data-border-radius='medium'></script>
+    
+    <script src="https://cdn.tailwindcss.com/3.4.16"></script>
+    
+    <link rel="stylesheet" href="/styles/index.css">
+    <link rel="stylesheet" href="/styles/toast.css">
+    <script src="/js/toast.js"></script>
 </head>
 
-<body class="bg-gray-50 font-sans">
-   
+<body class="bg-[#060609] text-gray-100 cyber-grid min-h-screen relative overflow-x-hidden">
 
-    <section class="fixed top-0 left-0 w-full" >
+    <!-- Floating visual visual backgrounds -->
+    <div class="absolute top-[-10%] right-[-10%] w-[30rem] h-[30rem] rounded-full bg-yellow-400/5 blur-[120px] pointer-events-none z-0"></div>
+    <div class="absolute bottom-[-10%] left-[-10%] w-[30rem] h-[30rem] rounded-full bg-yellow-400/5 blur-[120px] pointer-events-none z-0"></div>
+
+    <!-- Header Section -->
+    <section class="fixed top-0 left-0 w-full z-50">
         <%- include('../components/navbar.ejs') %>
     </section>
 
-    <main class="max-w-8xl mx-auto py-10 px-4 sm:px-6 lg:px-8 mt-16">
-        <div class="bg-white shadow rounded-lg overflow-hidden">
-            <div class="px-6 py-8 border-b border-gray-200">
-                <div class="flex items-center"> <img class="h-20 w-20 rounded-full object-cover"
-                        src="https://creatie.ai/ai/api/search-image?query=A professional headshot of a young business professional with a warm smile, wearing business attire, against a neutral background. The lighting is soft and flattering, creating a welcoming and approachable appearance&width=200&height=200&orientation=squarish&flag=83407cc5-f2bf-4a4e-9b2f-1cbbeca6344b"
-                        alt="Profile">
-                    <div class="ml-6">
-                        <h1 class="text-2xl font-semibold text-gray-900">Welcome back, <%= user.name %></h1>
-                        <p class="mt-1 text-sm text-gray-500">Last login: Today at 10:30 AM</p>
+    <!-- Main Profile Cockpit -->
+    <main class="max-w-5xl mx-auto px-6 pb-24 relative z-10" style="margin-top: 110px;">
+        
+        <!-- Welcome banner user header -->
+        <div class="glass-panel p-6 sm:p-8 rounded-2xl border border-gray-800/80 shadow-[0_0_30px_rgba(0,0,0,0.5)] mb-8 flex flex-col sm:flex-row items-center gap-6">
+            <!-- Profile avatar glow -->
+            <div class="relative shrink-0">
+                <div class="h-20 w-20 rounded-full bg-black/40 border-2 border-yellow-400 flex items-center justify-center text-3xl text-yellow-400 shadow-[0_0_20px_rgba(245,197,24,0.3)]">
+                    <i class="fas fa-user-shield"></i>
+                </div>
+                <div class="absolute -bottom-1 -right-1 h-5 w-5 bg-emerald-500 rounded-full border-2 border-[#060609] shadow-[0_0_10px_rgba(16,185,129,0.5)] animate-pulse"></div>
+            </div>
+            
+            <div class="text-center sm:text-left space-y-1">
+                <% if (user.role === 'admin') { %>
+                    <span class="text-[8px] font-bold text-red-500 tracking-widest uppercase bg-red-500/10 px-2 py-0.5 rounded border border-red-500/20 shadow-[0_0_10px_rgba(239,68,68,0.15)]">System Administrator Node</span>
+                <% } else { %>
+                    <span class="text-[8px] font-bold text-yellow-400/80 tracking-widest uppercase bg-yellow-400/10 px-2 py-0.5 rounded border border-yellow-400/20">Verified Lifter Account</span>
+                <% } %>
+                <h1 class="text-2xl font-extrabold text-white tracking-wide">WELCOME BACK, <%= user.name %></h1>
+                <p class="text-xs text-gray-500 font-semibold uppercase">Authorized dispatch portal active</p>
+            </div>
+        </div>
+
+        <!-- Details grid segment -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+            
+            <!-- Personal Info Card -->
+            <div class="glass-panel p-6 rounded-2xl border border-gray-800/80 shadow-[0_0_30px_rgba(0,0,0,0.3)] space-y-6">
+                <div class="flex justify-between items-center pb-4 border-b border-gray-900/60">
+                    <div class="flex items-center space-x-2">
+                        <i class="fas fa-id-card text-yellow-400 text-sm"></i>
+                        <h2 class="text-sm font-bold tracking-widest text-white uppercase">Client Profile</h2>
+                    </div>
+                </div>
+
+                <div class="space-y-4 text-xs">
+                    <div class="space-y-1">
+                        <span class="block text-[8px] font-bold text-gray-500 uppercase tracking-widest">Full Name</span>
+                        <span class="block text-sm font-bold text-white"><%= user.name %></span>
+                    </div>
+                    <div class="space-y-1">
+                        <span class="block text-[8px] font-bold text-gray-500 uppercase tracking-widest">Email Node</span>
+                        <span class="block text-sm font-mono text-gray-300"><%= user.email %></span>
+                    </div>
+                    <div class="space-y-1">
+                        <span class="block text-[8px] font-bold text-gray-500 uppercase tracking-widest">Contact Phone</span>
+                        <span class="block text-sm font-bold text-gray-300">+91 <%= user.mobile || user.contactNumber || 'Not Configured' %></span>
                     </div>
                 </div>
             </div>
 
-            <div class="px-6 py-6">
-                <div class="grid grid-cols-1 gap-6 lg:grid-cols-2">
-                    <div class="space-y-6">
-                        <div class="bg-gray-50 p-6 rounded-lg">
-                            <div class="flex justify-between items-center mb-4">
-                                <h2 class="text-lg font-medium text-gray-900">Personal Information</h2>
-                                <button
-                                    class="!rounded-button text-custom border border-custom px-4 py-2 text-sm font-medium">
-                                    <i class="fas fa-edit mr-2"></i>Edit
-                                </button>
-                            </div>
-                            <div class="space-y-4">
-                                <div>
-                                    <label class="block text-sm font-medium text-gray-700">Full Name</label>
-                                    <p class="mt-1 text-sm text-gray-900"><%= user.name %></p>
-                                </div>
-                                <div>
-                                    <label class="block text-sm font-medium text-gray-700">Email Address</label>
-                                    <p class="mt-1 text-sm text-gray-900"><%= user.email %></p>
-                                </div>
-                                <div>
-                                    <label class="block text-sm font-medium text-gray-700">Phone Number</label>
-                                    <p class="mt-1 text-sm text-gray-900">+91 <%= user.mobile %></p>
-                                </div>
-                            </div>
-                        </div>
+            <!-- Address Node Card -->
+            <div class="glass-panel p-6 rounded-2xl border border-gray-800/80 shadow-[0_0_30px_rgba(0,0,0,0.3)] space-y-6">
+                <div class="flex justify-between items-center pb-4 border-b border-gray-900/60">
+                    <div class="flex items-center space-x-2">
+                        <i class="fas fa-shipping-fast text-yellow-400 text-sm"></i>
+                        <h2 class="text-sm font-bold tracking-widest text-white uppercase">Delivery Node</h2>
                     </div>
-
-                    <div class="space-y-6">
-                        <div class="p-6 rounded-lg">
-                            <div class="flex justify-between items-center mb-4">
-                                <h2 class="text-lg font-medium text-gray-900">Address Information</h2>
-                                <a href="/edit-address">
-                                    <button
-                                    class="!rounded-button text-custom border border-custom px-4 py-2 text-sm font-medium">
-                                    <i class="fas fa-edit mr-2"></i>Edit Address
-                                </button>
-                                </a>
-                            </div>
-                            <div class="space-y-4">
-                                <div>
-                                    <label class="block text-sm font-medium text-gray-700">Street Address</label>
-                                    <p class="mt-1 text-sm text-gray-900"><%= user.address.street %></p>
-                                </div>
-                                <div>
-                                    <label class="block text-sm font-medium text-gray-700">City</label>
-                                    <p class="mt-1 text-sm text-gray-900"><%= user.address.city %></p>
-                                </div>
-                                <div>
-                                    <label class="block text-sm font-medium text-gray-700">State</label>
-                                    <p class="mt-1 text-sm text-gray-900"><%= user.address.state %></p>
-                                </div>
-                                <div>
-                                    <label class="block text-sm font-medium text-gray-700">Postal Code</label>
-                                    <p class="mt-1 text-sm text-gray-900"><%= user.address.pincode %></p>
-                                </div>
-                                <div>
-                                    <label class="block text-sm font-medium text-gray-700">Country</label>
-                                    <p class="mt-1 text-sm text-gray-900">India</p>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
+                    <a href="/edit-address" class="cyber-btn-gold px-3 py-1 rounded text-[9px] font-bold uppercase tracking-widest flex items-center gap-1">
+                        <i class="fas fa-edit text-[8px]"></i>
+                        <span>Configure</span>
+                    </a>
                 </div>
 
-                <div class="mt-6 p-6 rounded-lg">
-                    <div class="flex justify-between items-center mb-4">
-                        <h2 class="text-lg font-medium text-gray-900">Recent Orders</h2>
-                        <a href="/my/orders">
-                            <button class="!rounded-button bg-custom text-white px-6 py-2 text-sm font-medium">
-                                <i class="fas fa-shopping-bag mr-2"></i>View All Orders
-                            </button>
-                        </a>
-                    </div>
+                <div class="space-y-4 text-xs">
+                    <% if (user.address && user.address.street) { %>
+                        <div class="space-y-1">
+                            <span class="block text-[8px] font-bold text-gray-500 uppercase tracking-widest">Street Coordinate</span>
+                            <span class="block text-sm font-bold text-white"><%= user.address.street %></span>
+                        </div>
+                        <div class="grid grid-cols-2 gap-4">
+                            <div class="space-y-1">
+                                <span class="block text-[8px] font-bold text-gray-500 uppercase tracking-widest">City</span>
+                                <span class="block text-xs text-gray-300"><%= user.address.city %></span>
+                            </div>
+                            <div class="space-y-1">
+                                <span class="block text-[8px] font-bold text-gray-500 uppercase tracking-widest">State</span>
+                                <span class="block text-xs text-gray-300"><%= user.address.state %></span>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-2 gap-4">
+                            <div class="space-y-1">
+                                <span class="block text-[8px] font-bold text-gray-500 uppercase tracking-widest">Postal Code</span>
+                                <span class="block text-xs font-mono text-yellow-400"><%= user.address.pincode %></span>
+                            </div>
+                            <div class="space-y-1">
+                                <span class="block text-[8px] font-bold text-gray-500 uppercase tracking-widest">Country</span>
+                                <span class="block text-xs text-gray-300">India</span>
+                            </div>
+                        </div>
+                    <% } else { %>
+                        <div class="py-6 text-center space-y-3">
+                            <div class="text-gray-600 text-3xl">
+                                <i class="fas fa-map-marked-alt animate-pulse"></i>
+                            </div>
+                            <p class="text-xs text-gray-500">Shipping coordinate node is currently unconfigured.</p>
+                            <a href="/edit-address" class="inline-block cyber-btn-gold px-4 py-1.5 rounded-lg text-[9px] font-bold uppercase tracking-widest">
+                                Configure Node Address
+                            </a>
+                        </div>
+                    <% } %>
                 </div>
             </div>
 
         </div>
+
+        <!-- Recent orders entry gate -->
+        <div class="glass-panel p-6 rounded-2xl border border-gray-800/80 shadow-[0_0_30px_rgba(0,0,0,0.3)] mt-8 flex flex-col sm:flex-row justify-between items-center gap-4">
+            <div class="space-y-1 text-center sm:text-left">
+                <h3 class="text-sm font-bold text-white uppercase tracking-wider">Configure Order Dispatch Tracking</h3>
+                <p class="text-xs text-gray-400">View real-time tracking checkpoints, payment status, and order manifests.</p>
+            </div>
+            <a href="/my/orders" class="cyber-btn-gold px-6 py-3 rounded-lg text-xs font-bold uppercase tracking-widest flex items-center gap-2 shrink-0">
+                <i class="fas fa-shopping-bag"></i>
+                <span>Open Orders Ledger</span>
+            </a>
+        </div>
+
+        <% if (user.role === 'admin') { %>
+            <!-- Admin Citadel Access -->
+            <div class="glass-panel p-6 rounded-2xl border border-red-800/80 shadow-[0_0_30px_rgba(239,68,68,0.15)] mt-8 flex flex-col sm:flex-row justify-between items-center gap-4">
+                <div class="space-y-1 text-center sm:text-left">
+                    <h3 class="text-sm font-bold text-white uppercase tracking-wider">System Administration Citadel</h3>
+                    <p class="text-xs text-gray-400">Manage store products, live categories, custom brands, and track customer invoice registers.</p>
+                </div>
+                <a href="/admin" class="px-6 py-3 rounded-lg text-xs font-bold uppercase tracking-widest flex items-center gap-2 shrink-0 bg-red-600 hover:bg-red-500 text-white shadow-[0_0_15px_rgba(239,68,68,0.4)] transition-all duration-300">
+                    <i class="fas fa-tools"></i>
+                    <span>Enter Admin Panel</span>
+                </a>
+            </div>
+        <% } %>
     </main>
 
-    <footer class="bg-white mt-12">
-        <div class="max-w-8xl mx-auto py-6 px-4 sm:px-6 lg:px-8">
-            <p class="text-center text-sm text-gray-500">&copy; 2025 Kesh Vibe. All rights reserved.</p>
-        </div>
-    </footer>
-</body>
+    <!-- Footer -->
+    <%- include('../components/footer.ejs') %>
 
+    <script src="/js/security.js"></script>
+</body>
 </html>

@@ -66,7 +66,7 @@ router.get("/admin/update/product/:id",isLoggedIn,isAdmin, async (req, res) => {
 });
 
 //get route to update flavour images
-router.get('/admin/update/flavour/:id', async (req,res) => {
+router.get('/admin/update/flavour/:id', isLoggedIn, isAdmin, async (req,res) => {
     const flavours = await Flavour.find({productId:req.params.id});
     res.render("admin/flavourList.ejs",{flavours});
 })
@@ -103,7 +103,7 @@ router.patch("/admin/update/flavour/image/:id",isLoggedIn,isAdmin, upload.single
 
 //add new flavour
 
-router.post("/add/new/flavour/product", async (req, res) => {
+router.post("/add/new/flavour/product", isLoggedIn, isAdmin, async (req, res) => {
   try {
     const { flavour,sizes,productId,image } = req.body;
 
@@ -160,20 +160,20 @@ router.post("/add/new/product", upload.single("file"), async (req, res) => {
 //////////////////////////////////
 /////////////////////////////////
 
-router.get('/manage/category', async (req,res) =>{
+router.get('/manage/category', isLoggedIn, isAdmin, async (req,res) =>{
  
   categories = await Category.find();
   res.render('admin/manageCategory.ejs', { categories });
 
 })
 
-router.get('/category/edit/:id' , async(req,res)=>{
+router.get('/category/edit/:id' , isLoggedIn, isAdmin, async(req,res)=>{
   const category = await Category.findById(req.params.id);
   res.render('admin/updateCategory.ejs',{category})
 
 })
 
-router.put("/manage/this/category/:id", async (req, res) => {
+router.put("/manage/this/category/:id", isLoggedIn, isAdmin, async (req, res) => {
   try {
     const { name, imageUrl } = req.body;
     const updatedCategory = await Category.findByIdAndUpdate(
@@ -187,7 +187,7 @@ router.put("/manage/this/category/:id", async (req, res) => {
   }
 });
 
-router.delete("/category/:id", async (req, res) => {
+router.delete("/category/:id", isLoggedIn, isAdmin, async (req, res) => {
   try {
     await Category.findByIdAndDelete(req.params.id);
     res.redirect("/manage/category");

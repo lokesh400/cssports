@@ -94,8 +94,6 @@ router.get('/search/products', async (req, res) => {
       })
     );
 
-    console.log('Search query:', query);
-    console.log('Matched products:', products.length);
     res.render('allProducts.ejs', { products });
   } catch (err) {
     console.error('Search error:', err);
@@ -143,7 +141,7 @@ router.get("/search-error", isLoggedIn, (req, res) => {
 })
 
 //all products
-router.get("/product/management", isLoggedIn, async (req, res) => {
+router.get("/product/management", isLoggedIn, isAdmin, async (req, res) => {
   const products = await Product.find();
   res.render("admin/allProducts.ejs", { products });
 });
@@ -177,8 +175,6 @@ router.get("/show/this/product/:id", saveRedirectUrl, isLoggedIn, async (req, re
       };
     })
   );
-
-  console.log(relatedProducts)
 
   res.render('thisProduct.ejs', { product: products[0], proteins:relatedProducts });
 })
