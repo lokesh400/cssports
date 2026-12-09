@@ -142,7 +142,10 @@ router.post("/signup", async (req, res) => {
       }
       if (req.session) delete req.session.redirectUrl;
       req.flash("success_msg", `Welcome, ${name}! Your account is ready.`);
-      return res.redirect(savedRedirectUrl || "/");
+      return req.session.save((saveErr) => {
+        if (saveErr) console.error("Signup session save error:", saveErr);
+        return res.redirect(savedRedirectUrl || "/");
+      });
     });
   } catch (error) {
     console.error("Signup error:", error);
@@ -218,9 +221,16 @@ router.post("/login", async (req, res, next) => {
       }
 
       req.flash("success_msg", `Welcome back, ${user.name || "Athlete"}!`);
-      return res.redirect(
-        savedRedirectUrl || (user.role === "admin" ? "/admin" : "/")
-      );
+      return req.session.save((saveErr) => {
+        if (saveErr) {
+          console.error("Login session save error:", saveErr);
+          req.flash("error_msg", "Could not start your session. Please try again.");
+          return res.redirect("/user/login");
+        }
+        return res.redirect(
+          savedRedirectUrl || (user.role === "admin" ? "/admin" : "/")
+        );
+      });
     });
   })(req, res, next);
 });
