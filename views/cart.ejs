@@ -66,7 +66,7 @@
                 <div class="glass-panel p-5 rounded-xl border border-gray-800 flex items-center justify-between gap-6 hover:border-gray-700 transition-colors duration-300">
                   <div class="flex items-center gap-5">
                     <a href="/show/this/product/<%= item.product._id %>" class="w-20 h-20 shrink-0 bg-black/30 border border-gray-900 rounded-lg p-1.5 flex items-center justify-center">
-                      <img src="<%= item.product.image || '/images/logo.png' %>" alt="<%= item.product.name %>" class="max-h-full object-contain" />
+                      <img src="<%= item.product.image || '/images/logo.png' %>" alt="<%= item.product.name %>" class="w-full h-full max-w-full max-h-full object-contain" />
                     </a>
                     <div>
                       <a href="/show/this/product/<%= item.product._id %>">

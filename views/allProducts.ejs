@@ -92,7 +92,7 @@
     <!-- Products Grid -->
     <div id="productContainer" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 w-full">
       <% products.forEach(product => { %>
-        <div class="product-card cyber-card p-4 rounded-xl relative group flex flex-col justify-between"
+        <div class="product-card cyber-card p-4 rounded-xl relative group flex flex-col justify-between min-w-0 overflow-hidden"
              data-category="<%= (product.category || '').toLowerCase().trim() %>"
              data-price="<%= Number(product.price) || 0 %>"
              data-date="<%= product.createdAt ? new Date(product.createdAt).getTime() : 0 %>">

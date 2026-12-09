@@ -8,6 +8,7 @@ const Razorpay = require("razorpay");
 const crypto = require("crypto");
 const User = require("../models/User");
 const { isLoggedIn, hasAddress } = require("../middlewares/login.js");
+const { sendOrderPlacedNotifications } = require("../utils/whatsapp");
 
 const razorpay = new Razorpay({
   key_id: process.env.rzp_key_id,
@@ -331,12 +332,17 @@ router.post("/cart/verify-payment", isLoggedIn, async (req, res) => {
         .json({ success: false, message: "Invalid payment signature." });
     }
 
-    const existingOrder = await Order.findOne({ razorpayOrderId: razorpay_order_id });
+    const existingOrder = await Order.findOne({ razorpayOrderId: razorpay_order_id })
+      .populate("user", "name username mobile contactNumber address")
+      .populate("products.product", "name");
     if (existingOrder) {
       existingOrder.paymentStatus = "paid";
       existingOrder.razorpayPaymentId = razorpay_payment_id;
       existingOrder.razorpaySignature = razorpay_signature;
       await existingOrder.save();
+      sendOrderPlacedNotifications(existingOrder).catch((waErr) =>
+        console.warn("WhatsApp order alert failed:", waErr.message)
+      );
     }
 
     await Cart.deleteOne({ user: userId });
@@ -413,6 +419,14 @@ router.get("/cart/cod", isLoggedIn, hasAddress, async (req, res) => {
     });
     await newOrder.save();
     await Cart.deleteOne({ user: userId });
+
+    const populatedOrder = await Order.findById(newOrder._id)
+      .populate("user", "name username mobile contactNumber address")
+      .populate("products.product", "name");
+    sendOrderPlacedNotifications(populatedOrder || newOrder).catch((waErr) =>
+      console.warn("WhatsApp COD order alert failed:", waErr.message)
+    );
+
     res.redirect("/my/order-success");
   } catch (error) {
     console.error("COD error:", error);

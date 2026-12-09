@@ -15,6 +15,7 @@ function decryptOrderId(encryptedOrderId) {
 }
 
 const { isLoggedIn, isAdmin } = require("../middlewares/login.js");
+const { sendOrderStatusToCustomer } = require("../utils/whatsapp");
 
 const multer = require("multer");
 const path = require("path");
@@ -165,6 +166,17 @@ async function handleMarkPrinted(req, res) {
       { $set: { status: "printed" } }
     );
 
+    Order.find({ _id: { $in: orderIds } })
+      .populate("user", "name username mobile contactNumber")
+      .then((orders) => {
+        orders.forEach((order) => {
+          sendOrderStatusToCustomer(order).catch((waErr) =>
+            console.warn("WhatsApp print status notify failed:", waErr.message)
+          );
+        });
+      })
+      .catch((err) => console.warn("WhatsApp print order lookup failed:", err.message));
+
     res.json({ success: true, message: "Orders marked as printed." });
   } catch (error) {
     console.error("Error updating orders:", error);
@@ -181,10 +193,16 @@ router.post("/admin/orders/update-status/:id", isLoggedIn, isAdmin, async (req, 
   try {
     const { status } = req.body;
     const orderId = req.params.id;
-    const updated = await Order.findByIdAndUpdate(orderId, { status }, { new: true });
+    const updated = await Order.findByIdAndUpdate(orderId, { status }, { new: true }).populate(
+      "user",
+      "name username mobile contactNumber"
+    );
     if (!updated) {
       return res.status(404).json({ success: false, message: "Order not found." });
     }
+    sendOrderStatusToCustomer(updated).catch((waErr) =>
+      console.warn("WhatsApp status notify failed:", waErr.message)
+    );
     res.json({ success: true, message: "Order status updated." });
   } catch (error) {
     console.error("Error updating order status:", error);
@@ -253,12 +271,15 @@ router.post("/order-details/:orderId", isLoggedIn, isAdmin, async (req, res) => 
       req.params.orderId,
       updateData,
       { new: true }
-    );
+    ).populate("user", "name username mobile contactNumber");
     if (!updated) {
       return res
         .status(404)
         .json({ success: false, message: "Order not found." });
     }
+    sendOrderStatusToCustomer(updated).catch((waErr) =>
+      console.warn("WhatsApp order details notify failed:", waErr.message)
+    );
     res.json({ success: true, message: "Order updated successfully." });
   } catch (error) {
     res
