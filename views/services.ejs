@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Our Services - CS Sports &amp; Nutrition</title>
+  <link rel="icon" type="image/png" href="/images/logo.png">
+
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/remixicon/4.6.0/remixicon.min.css">
+
+  <script src="https://cdn.tailwindcss.com/3.4.16"></script>
+  <link rel="stylesheet" href="/styles/index.css">
+</head>
+
+<body class="bg-[#060609] text-gray-300 cyber-grid min-h-screen relative overflow-x-hidden flex flex-col">
+
+  <div class="absolute top-[-10%] right-[-10%] w-[30rem] h-[30rem] rounded-full bg-yellow-400/5 blur-[120px] pointer-events-none z-0"></div>
+  <div class="absolute bottom-[-10%] left-[-10%] w-[30rem] h-[30rem] rounded-full bg-yellow-400/5 blur-[120px] pointer-events-none z-0"></div>
+
+  <header class="fixed top-0 left-0 w-full z-50">
+    <%- include('components/navbar.ejs') %>
+  </header>
+
+  <main class="max-w-5xl w-full mx-auto px-6 pb-24 relative z-10 flex-1 space-y-10" style="margin-top: 110px;">
+    <div>
+      <h1 class="text-3xl font-extrabold tracking-wider text-white uppercase">ATHLETE SERVICES</h1>
+      <p class="text-xs font-bold text-yellow-400/80 tracking-widest mt-1 uppercase">EXPERT SUPPLEMENT GUIDANCE &amp; FULFILLMENT</p>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div class="glass-panel p-6 rounded-2xl border border-gray-800/80 space-y-3">
+        <div class="w-10 h-10 rounded-lg bg-yellow-400/10 border border-yellow-400/30 flex items-center justify-center text-yellow-400">
+          <i class="fas fa-user-check" aria-hidden="true"></i>
+        </div>
+        <h2 class="text-base font-bold text-white uppercase tracking-wide">Personalized Stack Consultation</h2>
+        <p class="text-xs text-gray-400 leading-relaxed">Unsure whether to pick whey isolate, concentrate, or mass gainers? Our in-store specialists help align supplements with your training goals and diet.</p>
+      </div>
+
+      <div class="glass-panel p-6 rounded-2xl border border-gray-800/80 space-y-3">
+        <div class="w-10 h-10 rounded-lg bg-yellow-400/10 border border-yellow-400/30 flex items-center justify-center text-yellow-400">
+          <i class="fas fa-qrcode" aria-hidden="true"></i>
+        </div>
+        <h2 class="text-base font-bold text-white uppercase tracking-wide">Batch &amp; Seal Verification</h2>
+        <p class="text-xs text-gray-400 leading-relaxed">Every shipment includes factory-sealed packaging and QR dispatch manifests so you can verify authenticity from warehouse to doorstep.</p>
+      </div>
+
+      <div class="glass-panel p-6 rounded-2xl border border-gray-800/80 space-y-3">
+        <div class="w-10 h-10 rounded-lg bg-yellow-400/10 border border-yellow-400/30 flex items-center justify-center text-yellow-400">
+          <i class="fas fa-shipping-fast" aria-hidden="true"></i>
+        </div>
+        <h2 class="text-base font-bold text-white uppercase tracking-wide">Express Dispatch &amp; Order Tracking</h2>
+        <p class="text-xs text-gray-400 leading-relaxed">Track every order live from your Orders Ledger and print official GST-ready receipts anytime.</p>
+      </div>
+
+      <div class="glass-panel p-6 rounded-2xl border border-gray-800/80 space-y-3">
+        <div class="w-10 h-10 rounded-lg bg-yellow-400/10 border border-yellow-400/30 flex items-center justify-center text-yellow-400">
+          <i class="fas fa-dumbbell" aria-hidden="true"></i>
+        </div>
+        <h2 class="text-base font-bold text-white uppercase tracking-wide">Gym &amp; Trainer Bulk Supply</h2>
+        <p class="text-xs text-gray-400 leading-relaxed">Running a fitness studio or coaching athletes? Contact us on +91 9582340505 for wholesale pricing and custom accessory bundles.</p>
+      </div>
+    </div>
+
+    <div class="glass-panel p-6 rounded-2xl border border-gray-800/80 flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div>
+        <h3 class="text-sm font-bold text-white uppercase">Need Immediate Assistance?</h3>
+        <p class="text-xs text-gray-400 mt-1">Send us a support query and our team will respond promptly.</p>
+      </div>
+      <a href="/user/contact-us" class="cyber-btn-gold px-6 py-3 rounded-lg text-xs font-bold uppercase tracking-widest shrink-0">
+        Open Support Form
+      </a>
+    </div>
+  </main>
+
+  <%- include('components/footer.ejs') %>
+  <script src="/js/security.js"></script>
+</body>
+</html>

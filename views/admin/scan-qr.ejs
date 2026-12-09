@@ -54,10 +54,15 @@
         const reader = document.getElementById('reader');
         const errorMessage = document.getElementById('error-message');
 
-        const qrCodeSuccessCallback = (decodedText) => {
-            // Signal success and redirect
-            alert(`Scan Complete: Registered Node Found!\n${decodedText}`);
-            window.location.href = decodedText;
+        let html5QrCode = null;
+        const qrCodeSuccessCallback = async (decodedText) => {
+            try {
+                if (html5QrCode) await html5QrCode.stop();
+            } catch (_) {}
+            window.showToast("Scan Complete: Redirecting to order manifest...", "success");
+            setTimeout(() => {
+                window.location.href = decodedText;
+            }, 650);
         };
 
         const qrCodeErrorCallback = (error) => {
@@ -67,19 +72,17 @@
         const startCamera = async () => {
             errorMessage.textContent = '';
             try {
-                // Request video permission
                 const stream = await navigator.mediaDevices.getUserMedia({ video: true });
-                stream.getTracks().forEach(track => track.stop()); // Instantly release camera for scanner library
-                
+                stream.getTracks().forEach(track => track.stop());
+
                 reader.classList.remove('hidden');
                 reader.style.display = 'block';
                 startButton.style.display = 'none';
 
-                // Initialize camera scanner
-                const html5QrCode = new Html5Qrcode("reader");
+                html5QrCode = new Html5Qrcode("reader");
                 await html5QrCode.start(
-                    { facingMode: "environment" }, 
-                    { fps: 10, qrbox: 200 }, 
+                    { facingMode: "environment" },
+                    { fps: 10, qrbox: 200 },
                     qrCodeSuccessCallback,
                     qrCodeErrorCallback
                 );
@@ -92,6 +95,7 @@
                 } else {
                     errorMessage.textContent = "Telemetry feed acquisition failure.";
                 }
+                window.showToast(errorMessage.textContent, "error");
             }
         };
 

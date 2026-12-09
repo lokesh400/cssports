@@ -191,14 +191,14 @@
                 });
 
                 if (response.ok) {
-                    alert("Manifest coordinates successfully updated!");
-                    window.location.reload();
+                    window.showToast("Manifest coordinates successfully updated!", "success");
+                    setTimeout(() => window.location.reload(), 800);
                 } else {
-                    const err = await response.json();
-                    alert(err.message || "Failed to update manifest coordinates.");
+                    const err = await response.json().catch(() => ({}));
+                    window.showToast(err.message || "Failed to update manifest coordinates.", "error");
                 }
             } catch (error) {
-                alert("Something went wrong. Please try again.");
+                window.showToast("Something went wrong. Please try again.", "error");
             }
         }
     </script>

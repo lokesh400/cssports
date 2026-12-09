@@ -17,9 +17,12 @@
     <script src="https://ai-public.creatie.ai/gen_page/tailwind-config.min.js" data-color="#000000"
         data-border-radius="medium">
     </script>
+    <link rel="stylesheet" href="/styles/toast.css">
+    <script src="/js/toast.js"></script>
 </head>
 
 <body class="container mt-5">
+    <%- include('../components/toast.ejs') %>
     <h2 class="text-center">Order Details</h2>
 
     <div class="card mt-4">
@@ -74,13 +77,16 @@
             .then(response => response.json())
             .then(data => {
                 if (data.success) {
-                    alert("Order status updated successfully!");
-                    location.reload();
+                    window.showToast("Order status updated successfully!", "success");
+                    setTimeout(() => location.reload(), 800);
                 } else {
-                    alert("Error updating status: " + data.message);
+                    window.showToast("Error updating status: " + (data.message || "Unknown error"), "error");
                 }
             })
-            .catch(error => console.error("Error:", error));
+            .catch(error => {
+                console.error("Error:", error);
+                window.showToast("Failed to update order status.", "error");
+            });
         }
     </script>
 </body>

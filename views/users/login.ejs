@@ -3,15 +3,16 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Login - CS Sports & Nutrition</title>
-  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <title>Sign In - CS Sports &amp; Nutrition</title>
+  <link rel="icon" type="image/png" href="/images/logo.png">
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
   <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
-  
+
   <script src="https://cdn.tailwindcss.com/3.4.16"></script>
   <link rel="stylesheet" href="/styles/index.css">
   <link rel="stylesheet" href="/styles/toast.css">
   <script src="/js/toast.js"></script>
-  
+
   <style>
     @keyframes fade-in {
       from { opacity: 0; transform: translateY(15px); }
@@ -21,13 +22,26 @@
       from { opacity: 0; transform: translateY(-15px); }
       to { opacity: 1; transform: translateY(0); }
     }
-    .animate-fade-in { animation: fade-in 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
-    .animate-slide-down { animation: slide-down 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    .animate-fade-in { animation: fade-in 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    .animate-slide-down { animation: slide-down 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+
+    .field-error {
+      display: none;
+      color: #f87171;
+      font-size: 0.75rem;
+      margin-top: 0.35rem;
+    }
+    input:is(:user-invalid, .user-invalid-fallback) {
+      border-color: #ef4444 !important;
+    }
+    .field:has(input:is(:user-invalid, .user-invalid-fallback)) .field-error {
+      display: block;
+    }
   </style>
 </head>
 
-<body class="bg-[#060609] text-gray-100 cyber-grid min-h-screen flex items-center justify-center p-4 relative overflow-hidden">
-  
+<body class="bg-[#060609] text-gray-100 cyber-grid min-h-screen flex items-center justify-center p-4 relative overflow-x-hidden">
+
   <!-- Ambient glow background blooms -->
   <div class="absolute top-[-10%] left-[-10%] w-[30rem] h-[30rem] rounded-full bg-yellow-400/5 blur-[120px] pointer-events-none z-0"></div>
   <div class="absolute bottom-[-10%] right-[-10%] w-[30rem] h-[30rem] rounded-full bg-yellow-400/5 blur-[120px] pointer-events-none z-0"></div>
@@ -39,7 +53,7 @@
     <div class="text-center mb-8">
       <a href="/" class="inline-block">
         <h1 class="text-2xl font-extrabold tracking-widest" style="color: #f5c518; text-shadow: 0 0 12px rgba(245, 197, 24, 0.35);">
-          CS SPORTS & NUTRITION
+          CS SPORTS &amp; NUTRITION
         </h1>
       </a>
     </div>
@@ -47,40 +61,74 @@
     <!-- Login card glass -->
     <div class="glass-panel p-8 rounded-2xl border border-gray-800/80 shadow-[0_0_50px_rgba(0,0,0,0.8)] space-y-6">
       <div class="text-center">
-        <h2 class="text-xl font-bold tracking-wide text-white animate-slide-down">WELCOME BACK</h2>
-        <p class="mt-2 text-xs text-gray-400 tracking-wider">SECURE LIFTER ACCESS GATEWAY</p>
+        <h2 id="login-heading" class="text-xl font-bold tracking-wide text-white animate-slide-down">WELCOME BACK</h2>
+        <p class="mt-2 text-xs text-gray-400 tracking-wider">SIGN IN TO YOUR ATHLETE ACCOUNT</p>
       </div>
 
-      <form class="space-y-5" action="/user/login" method="POST" novalidate>
+      <form id="login-form" class="space-y-5" action="/user/login" method="POST" aria-labelledby="login-heading">
         <div class="space-y-4">
-          <!-- Username Input -->
-          <div class="relative">
-            <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-gray-500">
-              <i class="fas fa-envelope text-sm"></i>
+          <!-- Email / Username Input -->
+          <div class="field space-y-1">
+            <label for="email" class="block text-xs font-bold text-gray-300 uppercase tracking-widest">
+              Email Address <span aria-hidden="true" class="text-yellow-400">*</span>
+            </label>
+            <div class="relative">
+              <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-gray-500">
+                <i class="fas fa-envelope text-sm" aria-hidden="true"></i>
+              </div>
+              <input
+                type="email"
+                name="username"
+                id="email"
+                required
+                autocomplete="username"
+                spellcheck="false"
+                autocorrect="off"
+                autocapitalize="none"
+                enterkeyhint="next"
+                data-error="email-error"
+                class="block w-full pl-10 pr-4 py-3 min-h-[48px] bg-black/40 border border-gray-800 rounded-lg text-white placeholder-gray-500 focus:outline-none focus:border-yellow-400 focus:ring-1 focus:ring-yellow-400/30 text-base sm:text-sm transition-all duration-300"
+                placeholder="you@example.com">
             </div>
-            <input type="email" name="username" id="email" required
-              class="block w-full pl-10 pr-4 py-3 bg-black/40 border border-gray-800 rounded-lg text-white placeholder-gray-500 focus:outline-none focus:border-yellow-400 focus:ring-1 focus:ring-yellow-400/30 text-sm transition-all duration-300"
-              placeholder="Email address">
+            <div id="email-error" class="field-error">Please enter a valid email address.</div>
           </div>
 
           <!-- Password Input -->
-          <div class="relative">
-            <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-gray-500">
-              <i class="fas fa-lock text-sm"></i>
+          <div class="field space-y-1">
+            <label for="password" class="block text-xs font-bold text-gray-300 uppercase tracking-widest">
+              Password <span aria-hidden="true" class="text-yellow-400">*</span>
+            </label>
+            <div class="relative">
+              <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-gray-500">
+                <i class="fas fa-lock text-sm" aria-hidden="true"></i>
+              </div>
+              <input
+                type="password"
+                name="password"
+                id="password"
+                required
+                autocomplete="current-password"
+                enterkeyhint="done"
+                data-error="password-error"
+                class="block w-full pl-10 pr-12 py-3 min-h-[48px] bg-black/40 border border-gray-800 rounded-lg text-white placeholder-gray-500 focus:outline-none focus:border-yellow-400 focus:ring-1 focus:ring-yellow-400/30 text-base sm:text-sm transition-all duration-300"
+                placeholder="Enter your password">
+              <button
+                type="button"
+                id="toggle-password"
+                aria-pressed="false"
+                aria-label="Show password"
+                class="absolute inset-y-0 right-0 px-3.5 flex items-center text-gray-400 hover:text-yellow-400 transition-colors">
+                <i class="fas fa-eye text-sm" aria-hidden="true"></i>
+              </button>
             </div>
-            <input type="password" name="password" id="password" required
-              class="block w-full pl-10 pr-12 py-3 bg-black/40 border border-gray-800 rounded-lg text-white placeholder-gray-500 focus:outline-none focus:border-yellow-400 focus:ring-1 focus:ring-yellow-400/30 text-sm transition-all duration-300"
-              placeholder="Password">
-            <button type="button" class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-gray-500 hover:text-yellow-400 transition-colors">
-              <i class="fas fa-eye text-sm hover:text-gray-300 transition-colors"></i>
-            </button>
+            <div id="password-error" class="field-error">Please enter your password.</div>
           </div>
         </div>
 
         <div class="flex items-center justify-between text-xs font-semibold">
           <div class="flex items-center">
             <input type="checkbox" id="remember-me" name="remember-me"
-              class="h-4 w-4 rounded border-gray-800 bg-black text-yellow-400 focus:ring-0 focus:ring-offset-0"> 
+              class="h-4 w-4 rounded border-gray-700 bg-black text-yellow-400 focus:ring-yellow-400/40 accent-yellow-400">
             <label for="remember-me" class="ml-2 block text-gray-400 cursor-pointer">Remember me</label>
           </div>
           <a href="/user/forget-password" class="text-yellow-400 hover:text-yellow-300 tracking-wide transition-colors">
@@ -88,20 +136,25 @@
           </a>
         </div>
 
-        <button type="submit"
-          class="cyber-btn-gold w-full py-3 rounded-lg text-xs font-bold uppercase tracking-widest flex items-center justify-center gap-2">
-          <span>SIGN IN</span>
-          <span class="hidden">
-            <i class="fas fa-circle-notch fa-spin text-sm"></i>
+        <button type="submit" id="login-submit"
+          class="cyber-btn-gold w-full py-3.5 min-h-[48px] rounded-lg text-xs font-bold uppercase tracking-widest flex items-center justify-center gap-2">
+          <span id="login-btn-label">Sign In</span>
+          <span id="login-btn-spinner" class="hidden">
+            <i class="fas fa-circle-notch fa-spin text-sm" aria-hidden="true"></i>
           </span>
         </button>
       </form>
 
-      <div class="text-center pt-2">
+      <div class="text-center pt-2 space-y-2">
         <p class="text-xs text-gray-400">
           First time here?
           <a href="/user/signup" class="font-bold text-yellow-400 hover:text-yellow-300 ml-1 transition-colors">
             CREATE ACCOUNT
+          </a>
+        </p>
+        <p class="text-[11px] text-gray-500">
+          <a href="/" class="hover:text-gray-300 transition-colors">
+            <i class="fas fa-arrow-left mr-1" aria-hidden="true"></i> Continue browsing store
           </a>
         </p>
       </div>
@@ -109,31 +162,36 @@
   </div>
 
   <script>
-    document.querySelector('form').addEventListener('submit', function (e) {
-      e.preventDefault();
-      const button = this.querySelector('button[type="submit"]');
-      const buttonText = button.querySelector('span:first-child');
-      const spinner = button.querySelector('.fa-spin').parentElement;
+    const loginForm = document.getElementById('login-form');
+    const submitBtn = document.getElementById('login-submit');
+    const btnLabel = document.getElementById('login-btn-label');
+    const btnSpinner = document.getElementById('login-btn-spinner');
+    const toggleBtn = document.getElementById('toggle-password');
+    const passwordInput = document.getElementById('password');
 
-      buttonText.classList.add('invisible');
-      spinner.classList.remove('hidden');
-
-      setTimeout(() => {
-        this.submit();
-      }, 1200);
+    toggleBtn.addEventListener('click', function () {
+      const show = passwordInput.type === 'password';
+      passwordInput.type = show ? 'text' : 'password';
+      this.setAttribute('aria-pressed', String(show));
+      this.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+      const icon = this.querySelector('i');
+      icon.classList.toggle('fa-eye', !show);
+      icon.classList.toggle('fa-eye-slash', show);
     });
 
-    document.querySelector('.fa-eye').addEventListener('click', function () {
-      const input = this.closest('.relative').querySelector('input');
-      if (input.type === 'password') {
-        input.type = 'text';
-        this.classList.remove('fa-eye');
-        this.classList.add('fa-eye-slash');
-      } else {
-        input.type = 'password';
-        this.classList.remove('fa-eye-slash');
-        this.classList.add('fa-eye');
+    loginForm.addEventListener('submit', function (e) {
+      if (!this.checkValidity()) {
+        e.preventDefault();
+        const firstInvalid = this.querySelector(':invalid');
+        firstInvalid?.classList.add('user-invalid-fallback');
+        firstInvalid?.focus();
+        window.showToast('Please enter a valid email address and password.', 'error');
+        return;
       }
+
+      btnLabel.textContent = 'SIGNING IN...';
+      btnSpinner.classList.remove('hidden');
+      submitBtn.disabled = true;
     });
   </script>
 </body>

@@ -1,7 +1,7 @@
 const express = require("express");
-require('dotenv').config();
+require("dotenv").config();
 const app = express();
-const port = 4000;
+const port = process.env.PORT || 4000;
 const mongoose = require("mongoose");
 const bodyParser = require("body-parser");
 const path = require("path");
@@ -10,13 +10,10 @@ const MongoStore = require("connect-mongo");
 const flash = require("connect-flash");
 const passport = require("passport");
 const localStrategy = require("passport-local");
-const User = require('./models/User');
-
-const multer = require('multer');
-const cloudinary = require('cloudinary').v2;
-const upload = multer({ dest: 'uploads/' });
-const fs = require('fs');
-const { error } = require("console");
+const User = require("./models/User");
+const Cart = require("./models/Cart");
+const cloudinary = require("cloudinary").v2;
+const methodOverride = require("method-override");
 
 // Configure Cloudinary
 cloudinary.config({
@@ -26,15 +23,16 @@ cloudinary.config({
 });
 
 // Connect to MongoDB
-mongoose.connect(process.env.mongo_url)
-  .then(() => console.log('MongoDB connected successfully!'))
-  .catch(err => console.log('Error connecting to MongoDB: ', err));;
+mongoose
+  .connect(process.env.mongo_url)
+  .then(() => console.log("MongoDB connected successfully!"))
+  .catch((err) => console.log("Error connecting to MongoDB: ", err));
 
 // Middleware
 app.use(bodyParser.json());
 app.use(bodyParser.urlencoded({ extended: true }));
-app.use(express.static(path.join(__dirname, 'public')));
-app.set('view engine', 'ejs');
+app.use(express.static(path.join(__dirname, "public")));
+app.set("view engine", "ejs");
 app.use(express.json());
 
 const store = MongoStore.create({
@@ -42,38 +40,26 @@ const store = MongoStore.create({
   crypto: {
     secret: process.env.secret,
   },
-  touchAfter: 24 * 3600
-})
+  touchAfter: 24 * 3600,
+});
 
-store.on("error", () => {
-  console.log("error in connecting mongo session store", error)
-})
+store.on("error", (err) => {
+  console.log("Error in connecting mongo session store:", err);
+});
 
 const sessionOptions = {
   store,
   secret: process.env.secret,
   resave: false,
-  saveUninitialized: true,
+  saveUninitialized: false,
   cookie: {
-    expires: Date.now() + 3 * 24 * 60 * 60 * 1000,
     maxAge: 3 * 24 * 60 * 60 * 1000,
     httpOnly: true,
-  }
-}
-
-const Upload = {
-  uploadFile: async (filePath) => {
-    try {
-      const result = await cloudinary.uploader.upload(filePath);
-      return result; // Return the upload result
-    } catch (error) {
-      throw new Error('Upload failed: ' + error.message);
-    }
+    sameSite: "lax",
   },
 };
-const methodOverride = require('method-override');
 
-app.use(methodOverride('_method'));
+app.use(methodOverride("_method"));
 app.use(session(sessionOptions));
 app.use(flash());
 
@@ -83,16 +69,36 @@ passport.use(new localStrategy(User.authenticate()));
 passport.serializeUser(User.serializeUser());
 passport.deserializeUser(User.deserializeUser());
 
-app.use((req, res, next) => {
-  res.locals.success_msg = req.flash('success_msg');
-  res.locals.error_msg = req.flash('error_msg');
-  res.locals.currUser = req.user;
+app.use(async (req, res, next) => {
+  res.locals.success_msg = req.flash("success_msg");
+  res.locals.error_msg = req.flash("error_msg");
+  res.locals.info_msg = req.flash("info_msg");
+  res.locals.warning_msg = req.flash("warning_msg");
+  res.locals.currUser = req.user || null;
+  res.locals.currentPath = req.path;
+  res.locals.cartCount = 0;
+
+  if (req.user && req.method === "GET") {
+    try {
+      const userCart = await Cart.findOne({ user: req.user._id })
+        .select("items.quantity")
+        .lean();
+      if (userCart && Array.isArray(userCart.items)) {
+        res.locals.cartCount = userCart.items.reduce(
+          (sum, item) => sum + (Number(item.quantity) || 0),
+          0
+        );
+      }
+    } catch (_) {
+      res.locals.cartCount = 0;
+    }
+  }
   next();
 });
 
-const { isLoggedIn, saveRedirectUrl, isAdmin, ensureAuthenticated } = require('./middlewares/login.js');
+const { isLoggedIn, isJsonRequest } = require("./middlewares/login.js");
 
-const Product = require('./models/Product.js')
+const Product = require("./models/Product.js");
 const userrouter = require("./routes/user.js");
 const otprouter = require("./routes/otp.js");
 const productrouter = require("./routes/product.js");
@@ -115,119 +121,163 @@ app.use("/", reviewrouter);
 app.use("/", flavourrouter);
 app.use("/", brandrouter);
 
-const Brand = require('./models/Brand');
-const Flavour = require('./models/Flavour');
-const Category = require('./models/Category');
+const Brand = require("./models/Brand");
+const Flavour = require("./models/Flavour");
+const Category = require("./models/Category");
 
 app.get("/", async (req, res) => {
-
-  console.log(req.user);
-
   try {
-  const categories = await Category.find();  
-  const brands = await Brand.find();  
-  const feature = await Product.find().limit(10);
-  const protein = await Product.find({category:"protein"}).limit(10);
-  const gainer = await Product.find({category:"gainer"}).limit(10)
-  const featured = await Product.find({ category: "protein" }).sort({ createdAt: -1 }).limit(10);
-    const productsWithFlavours = await Promise.all(
-      feature.map(async (product) => {
-        const flavour = await Flavour.findOne({ productId: product._id });
-        return {
-          ...product.toObject(),
-          flavour
-        };
-      })
-    );
-    const gainers = await Promise.all(
-      gainer.map(async (product) => {
-        const flavour = await Flavour.findOne({ productId: product._id });
-        return {
-          ...product.toObject(),
-          flavour
-        };
-      })
-    );
-    const proteins = await Promise.all(
-      protein.map(async (product) => {
-        const flavour = await Flavour.findOne({ productId: product._id });
-        return {
-          ...product.toObject(),
-          flavour
-        };
-      })
-    );
-    res.render("index.ejs", { featured: productsWithFlavours, proteins, gainers,brands,categories });
+    const [categories, brands, feature, protein, gainer] = await Promise.all([
+      Category.find(),
+      Brand.find(),
+      Product.find().limit(10),
+      Product.find({ category: "protein" }).limit(10),
+      Product.find({ category: "gainer" }).limit(10),
+    ]);
+
+    const attachFlavour = async (list) =>
+      Promise.all(
+        list.map(async (product) => {
+          const flavour = await Flavour.findOne({ productId: product._id });
+          return {
+            ...product.toObject(),
+            flavour,
+          };
+        })
+      );
+
+    const [productsWithFlavours, gainers, proteins] = await Promise.all([
+      attachFlavour(feature),
+      attachFlavour(gainer),
+      attachFlavour(protein),
+    ]);
+
+    res.render("index.ejs", {
+      featured: productsWithFlavours,
+      proteins,
+      gainers,
+      brands,
+      categories,
+    });
   } catch (error) {
-    res.status(500).json({ error: "Failed to fetch featured products" });
+    console.error("Home route error:", error);
+    res.status(500).render("error/notFound.ejs", {
+      statusCode: 500,
+      title: "Storefront Temporarily Unavailable",
+      message: "We could not load the catalog right now. Please try again in a moment.",
+    });
   }
 });
 
-app.get('/test', async (req, res) => {
-  const flavours = await Flavour.find().populate('productId');
-  console.log(flavours);
-})
+app.get("/aboutus", (req, res) => {
+  res.render("aboutUs.ejs");
+});
 
-app.get("/aboutus", isLoggedIn, (req, res) => {
-  res.render('aboutUs.ejs');
-})
-
-app.get("/services", isLoggedIn, (req, res) => {
-  res.render('services.ejs');
-})
+app.get("/services", (req, res) => {
+  res.render("services.ejs");
+});
 
 // Route to render the Add Address Page
 app.get("/add-address", isLoggedIn, (req, res) => {
   res.render("add-address", {
-    currUser: req.user,  // Pass the logged-in user
-    isEdit: false  // Explicitly set isEdit to false
+    currUser: req.user,
+    isEdit: false,
   });
 });
 
-app.post('/add-address', isLoggedIn, async (req, res) => {
-  const { street, city, state, pincode, mobile, name } = req.body;
-  console.log(req.body);
+app.post("/add-address", isLoggedIn, async (req, res) => {
+  const street = (req.body.street || "").trim();
+  const city = (req.body.city || "").trim();
+  const state = (req.body.state || "").trim();
+  const pincode = (req.body.pincode || "").trim();
+  const mobile = (req.body.mobile || "").trim();
+  const name = (req.body.name || "").trim();
+
+  if (!street || !city || !state || !pincode || !mobile || !name) {
+    req.flash("error_msg", "Please fill in all delivery address fields.");
+    return res.redirect("/add-address");
+  }
+
   try {
     await User.findByIdAndUpdate(req.user._id, {
       address: { street, city, state, pincode, name },
-      mobile
+      mobile,
     });
 
-    // Redirect to the saved URL or the home page
-    res.redirect('/my/cart');
+    req.flash("success_msg", "Delivery address saved successfully!");
+    return res.redirect("/my/cart");
   } catch (err) {
-    console.error('Error while adding address:', err);
-    res.redirect('/add-address');
+    console.error("Error while adding address:", err);
+    req.flash("error_msg", "Failed to save delivery address. Please try again.");
+    return res.redirect("/add-address");
   }
 });
 
-
 // Route to render the Edit Address Page
 app.get("/edit-address", isLoggedIn, (req, res) => {
-  if (!req.user.address) {
+  if (!req.user.address || !req.user.address.street) {
     return res.redirect("/add-address");
   }
   res.render("add-address", {
     currUser: req.user,
-    isEdit: true  // Set isEdit to true for edit mode
+    isEdit: true,
   });
 });
 
 // Handle Address Update
-app.post('/edit-address', isLoggedIn, async (req, res) => {
-  const { street, city, state, pincode, mobile, name } = req.body;
+app.post("/edit-address", isLoggedIn, async (req, res) => {
+  const street = (req.body.street || "").trim();
+  const city = (req.body.city || "").trim();
+  const state = (req.body.state || "").trim();
+  const pincode = (req.body.pincode || "").trim();
+  const mobile = (req.body.mobile || "").trim();
+  const name = (req.body.name || "").trim();
+
+  if (!street || !city || !state || !pincode || !mobile || !name) {
+    req.flash("error_msg", "Please fill in all delivery address fields.");
+    return res.redirect("/edit-address");
+  }
+
   try {
     await User.findByIdAndUpdate(req.user._id, {
       address: { street, city, state, pincode, name },
-      mobile
+      mobile,
     });
-    res.redirect(`my/cart`);
+    req.flash("success_msg", "Delivery address updated successfully!");
+    return res.redirect("/my/cart");
   } catch (err) {
-    console.error(err);
-    res.redirect('/edit-address');
+    console.error("Error updating address:", err);
+    req.flash("error_msg", "Failed to update address. Please try again.");
+    return res.redirect("/edit-address");
   }
 });
 
+// 404 handler
+app.use((req, res) => {
+  if (isJsonRequest(req)) {
+    return res.status(404).json({ success: false, message: "Endpoint not found." });
+  }
+  return res.status(404).render("error/notFound.ejs", {
+    statusCode: 404,
+    title: "Page Not Found",
+    message: "The page you are looking for does not exist or has been moved.",
+  });
+});
 
+// Global error handler
+app.use((err, req, res, next) => {
+  console.error("Unhandled server error:", err);
+  if (res.headersSent) {
+    return next(err);
+  }
+  if (isJsonRequest(req)) {
+    return res.status(500).json({ success: false, message: "Internal server error." });
+  }
+  return res.status(500).render("error/notFound.ejs", {
+    statusCode: 500,
+    title: "Something Went Wrong",
+    message: "An unexpected error occurred. Please try returning to the homepage.",
+  });
+});
 
 app.listen(port, () => console.log(`Server running on http://localhost:${port}`));

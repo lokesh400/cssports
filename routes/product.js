@@ -3,180 +3,148 @@ const mongoose = require("mongoose");
 const router = express.Router();
 const Product = require("../models/Product");
 const Flavour = require("../models/Flavour");
+const Review = require("../models/Review");
 
-const multer = require("multer");
-const path = require("path");
-const cloudinary = require("cloudinary").v2;
-const fs = require("fs");
-const { error } = require("console");
+const { isLoggedIn, isAdmin } = require("../middlewares/login.js");
 
-const {
-  isLoggedIn,
-  saveRedirectUrl,
-  isAdmin,
-  ensureAuthenticated,
-} = require("../middlewares/login.js");
+async function attachPrimaryFlavour(productsList) {
+  return Promise.all(
+    productsList.map(async (product) => {
+      const flavour = await Flavour.findOne({ productId: product._id });
+      const obj = typeof product.toObject === "function" ? product.toObject() : product;
+      const basePrice =
+        flavour && Array.isArray(flavour.sizes) && flavour.sizes.length > 0
+          ? Number(flavour.sizes[0].price) || 0
+          : Number(obj.price) || 0;
+      return {
+        ...obj,
+        flavour,
+        price: basePrice,
+      };
+    })
+  );
+}
 
-cloudinary.config({
-  cloud_name: process.env.cloud_name,
-  api_key: process.env.api_key,
-  api_secret: process.env.api_secret,
-});
-
-// Multer disk storage configuration
-const storage = multer.diskStorage({
-  destination: function (req, file, cb) {
-    // Save files to 'uploads/' folder
-    cb(null, "uploads/");
-  },
-  filename: function (req, file, cb) {
-    // Use the original file name
-    cb(null, Date.now() + path.extname(file.originalname));
-  },
-});
-
-// Initialize multer with diskStorage
-const upload = multer({ storage: storage });
-
-// Function to upload files to Cloudinary
-const Upload = {
-  uploadFile: async (filePath) => {
-    try {
-      // Upload the file to Cloudinary
-      const result = await cloudinary.uploader.upload(filePath, {
-        resource_type: "auto", // Auto-detect file type (image, video, etc.)
-      });
-      return result;
-    } catch (error) {
-      throw new Error("Upload failed: " + error.message);
-    }
-  },
-};
-
-// // // show all products
+// Show all products
 router.get("/all/products", async (req, res) => {
   try {
-    const products = await Product.find();
-    res.render("allProducts.ejs", { products });
+    const rawProducts = await Product.find().sort({ createdAt: -1 });
+    const products = await attachPrimaryFlavour(rawProducts);
+    res.render("allProducts.ejs", { products, searchQuery: "" });
   } catch (error) {
-    res.status(500).json({ error: error.message });
+    console.error("Error fetching all products:", error);
+    res.status(500).render("error/notFound.ejs", {
+      statusCode: 500,
+      title: "Unable to Load Products",
+      message: "Something went wrong while loading the product catalog.",
+    });
   }
 });
 
-
-
-router.get('/search/products', async (req, res) => {
+router.get("/search/products", async (req, res) => {
   try {
-    const query = (req.query.query || '').trim();
+    const query = (req.query.query || "").trim();
 
     if (!query) {
-      return res.status(400).json({ message: 'Query is required.' });
+      return res.redirect("/all/products");
     }
-    const regex = new RegExp(query, 'i'); // case-insensitive
 
-    const feature = await Product.find({
+    const regex = new RegExp(query.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i");
+
+    const matched = await Product.find({
       $or: [
         { name: { $regex: regex } },
         { description: { $regex: regex } },
         { brand: { $regex: regex } },
         { category: { $regex: regex } },
-        { keywords: { $elemMatch: { $regex: regex } } } // ✅ works with partial matches in arrays
-      ]
+        { keywords: { $elemMatch: { $regex: regex } } },
+      ],
     });
 
-    const products = await Promise.all(
-      feature.map(async (product) => {
-        const flavour = await Flavour.findOne({ productId: product._id });
-        return {
-          ...product.toObject(),
-          flavour
-        };
-      })
-    );
-
-    res.render('allProducts.ejs', { products });
+    const products = await attachPrimaryFlavour(matched);
+    res.render("allProducts.ejs", { products, searchQuery: query });
   } catch (err) {
-    console.error('Search error:', err);
-    res.status(500).json({ message: 'Server error' });
+    console.error("Search error:", err);
+    res.status(500).render("error/notFound.ejs", {
+      statusCode: 500,
+      title: "Search Error",
+      message: "Could not complete your search right now. Please try again.",
+    });
   }
 });
 
-
-//to filter categories
-router.get('/api/category/products', isLoggedIn, async (req, res) => {
+// Category products API (public)
+router.get("/api/category/products", async (req, res) => {
   try {
-    const products = await Product.find()
-    res.json(products)
+    const products = await Product.find();
+    res.json(products);
   } catch (error) {
-    res.send("internal system error")
-  }
-})
-
-//search products
-router.get("/search/products", async (req, res) => {
-  try {
-    const query = req.query.query; // Get search term from URL
-    if (!query || query.trim() === "") {
-      return res.redirect("/search-error");
-    }
-    const terms = query.trim().split(" ").map((term) => ({
-      $or: [
-        { name: { $regex: term, $options: "i" } },
-        { category: { $regex: term, $options: "i" } },
-        { keywords: { $elemMatch: { $regex: term, $options: "i" } } }
-      ]
-    }));
-    const products = await Product.find({ $and: terms });
-    res.render("search", { products });
-  } catch (error) {
-    console.error("Error during search:", error);
-    res.status(500).json({ message: "Server error", error });
+    res.status(500).json({ message: "Internal system error" });
   }
 });
 
-
-//searcherror
-router.get("/search-error", isLoggedIn, (req, res) => {
+// Search error page (public)
+router.get("/search-error", (req, res) => {
   res.render("searchError.ejs");
-})
+});
 
-//all products
+// Admin product management
 router.get("/product/management", isLoggedIn, isAdmin, async (req, res) => {
   const products = await Product.find();
   res.render("admin/allProducts.ejs", { products });
 });
 
-//render particular product
-router.get("/show/this/product/:id", saveRedirectUrl, isLoggedIn, async (req, res) => {
-  const product2 = await Product.findById(req.params.id);
-  // const feature = await Product.find();
-  const feature = [product2]
-  const products = await Promise.all(
-    feature.map(async (product) => {
-      const flavour = await Flavour.find({ productId: req.params.id });
-      return {
-        ...product.toObject(),
-        flavour
-      };
-    })
-  );
+// Render particular product (public browsing — no forced login!)
+router.get("/show/this/product/:id", async (req, res) => {
+  try {
+    const { id } = req.params;
+    if (!mongoose.Types.ObjectId.isValid(id)) {
+      return res.status(404).render("error/notFound.ejs", {
+        statusCode: 404,
+        title: "Product Not Found",
+        message: "The product link you followed is invalid or no longer exists.",
+      });
+    }
 
-  const related = await Product.find({
-        category: product2.category,
-        _id: { $ne: req.params.id },
-      }).limit(4);
+    const productDoc = await Product.findById(id);
+    if (!productDoc) {
+      return res.status(404).render("error/notFound.ejs", {
+        statusCode: 404,
+        title: "Product Not Found",
+        message: "This supplement is currently unavailable or has been removed.",
+      });
+    }
 
-  const relatedProducts = await Promise.all(
-    related.map(async (product) => {
-      const flavour = await Flavour.find({ productId: req.params.id });
-      return {
-        ...product.toObject(),
-        flavour
-      };
-    })
-  );
+    const [flavours, reviews, relatedDocs] = await Promise.all([
+      Flavour.find({ productId: id }),
+      Review.find({ product: id }).populate("user", "name").sort({ createdAt: -1 }),
+      Product.find({
+        category: productDoc.category,
+        _id: { $ne: id },
+      }).limit(4),
+    ]);
 
-  res.render('thisProduct.ejs', { product: products[0], proteins:relatedProducts });
-})
+    const relatedProducts = await attachPrimaryFlavour(relatedDocs);
+
+    const product = {
+      ...productDoc.toObject(),
+      flavour: flavours,
+      reviews,
+    };
+
+    res.render("thisProduct.ejs", {
+      product,
+      proteins: relatedProducts,
+      reviews,
+    });
+  } catch (err) {
+    console.error("Error showing product:", err);
+    res.status(500).render("error/notFound.ejs", {
+      statusCode: 500,
+      title: "Unable to Load Product",
+      message: "Something went wrong while fetching product details.",
+    });
+  }
+});
 
 module.exports = router;

@@ -3,28 +3,29 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title><%= isEdit ? "Modify Address" : "Add Address" %> - CS Sports & Nutrition</title>
-  
+  <title><%= isEdit ? "Modify Address" : "Add Address" %> - CS Sports &amp; Nutrition</title>
+  <link rel="icon" type="image/png" href="/images/logo.png">
+
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
   <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
-  
+
   <script src="https://cdn.tailwindcss.com/3.4.16"></script>
-  
+
   <link rel="stylesheet" href="/styles/index.css">
   <link rel="stylesheet" href="/styles/toast.css">
   <script src="/js/toast.js"></script>
-  
+
   <style>
     @keyframes fade-in {
       from { opacity: 0; transform: translateY(15px); }
       to { opacity: 1; transform: translateY(0); }
     }
-    .animate-fade-in { animation: fade-in 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    .animate-fade-in { animation: fade-in 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
   </style>
 </head>
 
-<body class="bg-[#060609] text-gray-100 cyber-grid min-h-screen flex items-center justify-center p-4 relative overflow-hidden">
-  
+<body class="bg-[#060609] text-gray-100 cyber-grid min-h-screen flex items-center justify-center p-4 relative overflow-x-hidden">
+
   <!-- Glowing layout overlay -->
   <div class="absolute top-[-10%] right-[-10%] w-[30rem] h-[30rem] rounded-full bg-yellow-400/5 blur-[120px] pointer-events-none z-0"></div>
   <div class="absolute bottom-[-10%] left-[-10%] w-[30rem] h-[30rem] rounded-full bg-yellow-400/5 blur-[120px] pointer-events-none z-0"></div>
@@ -32,47 +33,49 @@
   <%- include('components/toast.ejs') %>
 
   <div class="w-full max-w-lg animate-fade-in relative z-10">
-    
+
     <!-- Navigation back header -->
     <div class="mb-4">
-      <button onclick="history.back()" class="text-xs font-bold text-gray-400 hover:text-white uppercase tracking-widest flex items-center gap-1.5 transition-colors">
-        <i class="fas fa-arrow-left text-[9px]"></i>
-        <span>Return to checkout</span>
+      <button type="button" onclick="history.back()" class="text-xs font-bold text-gray-400 hover:text-white uppercase tracking-widest flex items-center gap-1.5 transition-colors">
+        <i class="fas fa-arrow-left text-[10px]" aria-hidden="true"></i>
+        <span>Return</span>
       </button>
     </div>
 
     <!-- Address panel card -->
     <div class="glass-panel p-8 rounded-2xl border border-gray-800/80 shadow-[0_0_50px_rgba(0,0,0,0.8)] space-y-6">
-      
+
       <div class="text-center">
-        <h2 class="text-xl font-bold tracking-wide text-white uppercase"><%= isEdit ? "DELIVERY COORDINATES" : "NEW SHIPPING NODE" %></h2>
-        <p class="mt-2 text-xs text-gray-400 tracking-wider">SECURE SHIPPERS PACKAGING MATRIX</p>
+        <h2 class="text-xl font-bold tracking-wide text-white uppercase"><%= isEdit ? "DELIVERY ADDRESS" : "ADD DELIVERY ADDRESS" %></h2>
+        <p class="mt-2 text-xs text-gray-400 tracking-wider">SHIPPING DESTINATION DETAILS</p>
       </div>
 
       <form action="<%= isEdit ? '/edit-address' : '/add-address' %>" method="POST" class="space-y-4">
 
         <!-- Name Input -->
         <div class="space-y-1">
-          <label for="name" class="block text-xs font-bold text-gray-400 uppercase tracking-widest">Full Name</label>
+          <label for="name" class="block text-xs font-bold text-gray-300 uppercase tracking-widest">Full Name</label>
           <div class="relative">
             <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-gray-500">
-              <i class="fas fa-user text-sm"></i>
+              <i class="fas fa-user text-sm" aria-hidden="true"></i>
             </div>
-            <input required type="text" name="name" id="name" value="<%= currUser.name || '' %>"
-              class="block w-full pl-10 pr-4 py-3 bg-black/40 border border-gray-800 rounded-lg text-white placeholder-gray-500 focus:outline-none focus:border-yellow-400 focus:ring-1 focus:ring-yellow-400/30 text-sm transition-all duration-300" 
+            <input required type="text" name="name" id="name" autocomplete="name"
+              value="<%= currUser.address?.name || currUser.name || '' %>"
+              class="block w-full pl-10 pr-4 py-3 min-h-[48px] bg-black/40 border border-gray-800 rounded-lg text-white placeholder-gray-500 focus:outline-none focus:border-yellow-400 focus:ring-1 focus:ring-yellow-400/30 text-base sm:text-sm transition-all duration-300"
               placeholder="Full Name">
           </div>
         </div>
 
         <!-- Street Input -->
         <div class="space-y-1">
-          <label for="street" class="block text-xs font-bold text-gray-400 uppercase tracking-widest">Street Address</label>
+          <label for="street" class="block text-xs font-bold text-gray-300 uppercase tracking-widest">Street Address</label>
           <div class="relative">
             <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-gray-500">
-              <i class="fas fa-map-marker-alt text-sm"></i>
+              <i class="fas fa-map-marker-alt text-sm" aria-hidden="true"></i>
             </div>
-            <input required type="text" name="street" id="street" value="<%= currUser.address?.street || '' %>"
-              class="block w-full pl-10 pr-4 py-3 bg-black/40 border border-gray-800 rounded-lg text-white placeholder-gray-500 focus:outline-none focus:border-yellow-400 focus:ring-1 focus:ring-yellow-400/30 text-sm transition-all duration-300" 
+            <input required type="text" name="street" id="street" autocomplete="street-address"
+              value="<%= currUser.address?.street || '' %>"
+              class="block w-full pl-10 pr-4 py-3 min-h-[48px] bg-black/40 border border-gray-800 rounded-lg text-white placeholder-gray-500 focus:outline-none focus:border-yellow-400 focus:ring-1 focus:ring-yellow-400/30 text-base sm:text-sm transition-all duration-300"
               placeholder="e.g. Shop 2, Ballabgarh Sector-64">
           </div>
         </div>
@@ -80,25 +83,27 @@
         <!-- City & State Inputs inline -->
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div class="space-y-1">
-            <label for="city" class="block text-xs font-bold text-gray-400 uppercase tracking-widest">City</label>
+            <label for="city" class="block text-xs font-bold text-gray-300 uppercase tracking-widest">City</label>
             <div class="relative">
               <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-gray-500">
-                <i class="fas fa-city text-xs"></i>
+                <i class="fas fa-city text-xs" aria-hidden="true"></i>
               </div>
-              <input required type="text" name="city" id="city" value="<%= currUser.address?.city || '' %>"
-                class="block w-full pl-9 pr-4 py-3 bg-black/40 border border-gray-800 rounded-lg text-white placeholder-gray-500 focus:outline-none focus:border-yellow-400 focus:ring-1 focus:ring-yellow-400/30 text-sm transition-all duration-300" 
+              <input required type="text" name="city" id="city" autocomplete="address-level2"
+                value="<%= currUser.address?.city || '' %>"
+                class="block w-full pl-9 pr-4 py-3 min-h-[48px] bg-black/40 border border-gray-800 rounded-lg text-white placeholder-gray-500 focus:outline-none focus:border-yellow-400 focus:ring-1 focus:ring-yellow-400/30 text-base sm:text-sm transition-all duration-300"
                 placeholder="City">
             </div>
           </div>
 
           <div class="space-y-1">
-            <label for="state" class="block text-xs font-bold text-gray-400 uppercase tracking-widest">State</label>
+            <label for="state" class="block text-xs font-bold text-gray-300 uppercase tracking-widest">State</label>
             <div class="relative">
               <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-gray-500">
-                <i class="fas fa-globe text-xs"></i>
+                <i class="fas fa-globe text-xs" aria-hidden="true"></i>
               </div>
-              <input required type="text" name="state" id="state" value="<%= currUser.address?.state || '' %>"
-                class="block w-full pl-9 pr-4 py-3 bg-black/40 border border-gray-800 rounded-lg text-white placeholder-gray-500 focus:outline-none focus:border-yellow-400 focus:ring-1 focus:ring-yellow-400/30 text-sm transition-all duration-300" 
+              <input required type="text" name="state" id="state" autocomplete="address-level1"
+                value="<%= currUser.address?.state || '' %>"
+                class="block w-full pl-9 pr-4 py-3 min-h-[48px] bg-black/40 border border-gray-800 rounded-lg text-white placeholder-gray-500 focus:outline-none focus:border-yellow-400 focus:ring-1 focus:ring-yellow-400/30 text-base sm:text-sm transition-all duration-300"
                 placeholder="State">
             </div>
           </div>
@@ -107,34 +112,36 @@
         <!-- Pincode & Mobile Inputs inline -->
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div class="space-y-1">
-            <label for="pincode" class="block text-xs font-bold text-gray-400 uppercase tracking-widest">Pincode</label>
+            <label for="pincode" class="block text-xs font-bold text-gray-300 uppercase tracking-widest">Pincode</label>
             <div class="relative">
               <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-gray-500">
-                <i class="fas fa-mail-bulk text-xs"></i>
+                <i class="fas fa-mail-bulk text-xs" aria-hidden="true"></i>
               </div>
-              <input required type="text" name="pincode" id="pincode" value="<%= currUser.address?.pincode || '' %>"
-                class="block w-full pl-9 pr-4 py-3 bg-black/40 border border-gray-800 rounded-lg text-white placeholder-gray-500 focus:outline-none focus:border-yellow-400 focus:ring-1 focus:ring-yellow-400/30 text-sm transition-all duration-300" 
+              <input required type="text" inputmode="numeric" name="pincode" id="pincode" autocomplete="postal-code"
+                value="<%= currUser.address?.pincode || '' %>"
+                class="block w-full pl-9 pr-4 py-3 min-h-[48px] bg-black/40 border border-gray-800 rounded-lg text-white placeholder-gray-500 focus:outline-none focus:border-yellow-400 focus:ring-1 focus:ring-yellow-400/30 text-base sm:text-sm transition-all duration-300"
                 placeholder="Pincode">
             </div>
           </div>
 
           <div class="space-y-1">
-            <label for="mobile" class="block text-xs font-bold text-gray-400 uppercase tracking-widest">Mobile Number</label>
+            <label for="mobile" class="block text-xs font-bold text-gray-300 uppercase tracking-widest">Mobile Number</label>
             <div class="relative">
               <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-gray-500">
-                <i class="fas fa-phone text-xs"></i>
+                <i class="fas fa-phone text-xs" aria-hidden="true"></i>
               </div>
-              <input required type="text" name="mobile" id="mobile" value="<%= currUser.mobile || '' %>"
-                class="block w-full pl-9 pr-4 py-3 bg-black/40 border border-gray-800 rounded-lg text-white placeholder-gray-500 focus:outline-none focus:border-yellow-400 focus:ring-1 focus:ring-yellow-400/30 text-sm transition-all duration-300" 
+              <input required type="tel" name="mobile" id="mobile" autocomplete="tel"
+                value="<%= currUser.mobile || currUser.contactNumber || '' %>"
+                class="block w-full pl-9 pr-4 py-3 min-h-[48px] bg-black/40 border border-gray-800 rounded-lg text-white placeholder-gray-500 focus:outline-none focus:border-yellow-400 focus:ring-1 focus:ring-yellow-400/30 text-base sm:text-sm transition-all duration-300"
                 placeholder="Mobile Number">
             </div>
           </div>
         </div>
 
         <!-- Save button -->
-        <button type="submit" class="cyber-btn-gold w-full py-3 rounded-lg text-xs font-bold uppercase tracking-widest flex items-center justify-center gap-2 mt-2">
-          <i class="fas fa-save text-xs"></i>
-          <span>Save Address Profile</span>
+        <button type="submit" class="cyber-btn-gold w-full py-3.5 min-h-[48px] rounded-lg text-xs font-bold uppercase tracking-widest flex items-center justify-center gap-2 mt-2">
+          <i class="fas fa-save text-xs" aria-hidden="true"></i>
+          <span>Save Delivery Address</span>
         </button>
 
       </form>

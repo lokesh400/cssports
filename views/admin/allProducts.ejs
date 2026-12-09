@@ -46,7 +46,7 @@
                 class="block w-full px-4 py-3 bg-black/40 border border-gray-900 rounded-lg text-white focus:outline-none focus:border-yellow-400 focus:ring-1 focus:ring-yellow-400/30 text-xs transition-all duration-300">
                 <option value="" class="bg-[#060609]">All Categories</option>
                 <% 
-                    const categoriesList = [...new Set(products.map(p => p.category))];
+                    const categoriesList = [...new Set(products.map(p => p.category).filter(Boolean))];
                     categoriesList.forEach(category => { 
                 %>
                     <option value="<%= category %>" class="bg-[#060609]"><%= category.toUpperCase() %></option>
@@ -100,7 +100,10 @@
                                         <span>Update Flavour</span>
                                     </a>
 
-                                    <form method="POST" action="/admin/delete/<%= product._id %>" class="inline" onsubmit="return confirm('Confirm deletion of this supplement manifest?');">
+                                    <form method="POST" action="/admin/delete/<%= product._id %>" class="inline"
+                                        data-confirm="Are you sure you want to permanently remove '<%= product.name %>'?"
+                                        data-confirm-title="Delete Supplement"
+                                        data-confirm-button="Delete Product">
                                         <button type="submit" class="px-3 py-1.5 bg-red-950/20 hover:bg-red-950/40 border border-red-900/40 hover:border-red-900 text-red-400 hover:text-red-300 rounded text-[8px] font-bold uppercase tracking-widest flex items-center gap-1 transition-all duration-300">
                                             <i class="fas fa-trash-alt text-[9px]"></i>
                                             <span>Remove</span>

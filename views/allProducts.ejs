@@ -3,43 +3,51 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>All Products - CS Sports & Nutrition</title>
-  
+  <title>All Products - CS Sports &amp; Nutrition</title>
+  <link rel="icon" type="image/png" href="/images/logo.png">
+
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet" />
-  
+
   <script src="https://cdn.tailwindcss.com/3.4.16"></script>
-  
+
   <link rel="stylesheet" href="/styles/index.css">
   <link rel="stylesheet" href="/styles/toast.css">
   <script src="/js/toast.js"></script>
 </head>
 
-<body class="bg-[#060609] text-gray-100 cyber-grid min-h-screen relative overflow-x-hidden">
+<body class="bg-[#060609] text-gray-100 cyber-grid min-h-screen relative overflow-x-hidden flex flex-col">
 
   <!-- Floating layout overlay -->
   <div class="absolute top-[-10%] right-[-10%] w-[30rem] h-[30rem] rounded-full bg-yellow-400/5 blur-[120px] pointer-events-none z-0"></div>
   <div class="absolute bottom-[-10%] left-[-10%] w-[30rem] h-[30rem] rounded-full bg-yellow-400/5 blur-[120px] pointer-events-none z-0"></div>
 
   <!-- Header -->
-  <section class="fixed top-0 left-0 w-full z-50">
+  <header class="fixed top-0 left-0 w-full z-50">
     <%- include('components/navbar.ejs') %>
-  </section>
+  </header>
 
   <!-- Main Content Grid -->
-  <main class="max-w-7xl mx-auto px-6 pb-24 relative z-10" style="margin-top: 110px;">
-    
+  <main class="max-w-7xl w-full mx-auto px-6 pb-20 relative z-10 flex-1" style="margin-top: 110px;">
+
     <!-- Title Page Header -->
     <div class="mb-8 flex flex-col md:flex-row md:items-end justify-between gap-4">
       <div>
         <h1 class="text-3xl font-extrabold tracking-wider text-white uppercase" style="text-shadow: 0 0 15px rgba(255, 255, 255, 0.1);">
-          SUPPLEMENT CATALOGUE
+          <%= typeof searchQuery !== 'undefined' && searchQuery ? `SEARCH RESULTS: "${searchQuery}"` : 'SUPPLEMENT CATALOGUE' %>
         </h1>
-        <p class="text-xs font-bold text-yellow-400/80 tracking-widest mt-1 uppercase">AUTHENTIC GYM FUEL & ACCESSORIES</p>
+        <p class="text-xs font-bold text-yellow-400/80 tracking-widest mt-1 uppercase">AUTHENTIC GYM FUEL &amp; ACCESSORIES</p>
       </div>
-      <p class="text-xs text-gray-400 font-medium tracking-widest border border-gray-800 bg-black/40 px-3 py-1.5 rounded-lg" id="productCount">
-        Showing all products
-      </p>
+      <div class="flex items-center gap-3">
+        <% if (typeof searchQuery !== 'undefined' && searchQuery) { %>
+          <a href="/all/products" class="text-xs font-bold text-yellow-400 hover:text-yellow-300 border border-yellow-400/30 px-3 py-1.5 rounded-lg transition-colors">
+            Clear Search
+          </a>
+        <% } %>
+        <p class="text-xs text-gray-400 font-medium tracking-widest border border-gray-800 bg-black/40 px-3 py-1.5 rounded-lg" id="productCount">
+          Showing <%= products.length %> products
+        </p>
+      </div>
     </div>
 
     <!-- Filter Tool Controls -->
@@ -49,10 +57,10 @@
         <label for="categorySelect" class="block text-[10px] font-bold text-gray-400 uppercase tracking-widest">Filter by Category</label>
         <select id="categorySelect" class="block w-full px-4 py-2.5 bg-black/40 border border-gray-800 rounded-lg text-gray-200 text-sm focus:outline-none focus:border-yellow-400 focus:ring-1 focus:ring-yellow-400/30 transition-all duration-300">
           <option value="">All Categories</option>
-          <option value="protein">Proteins & Whey</option>
-          <option value="gainer">Mass Gainers</option>
-          <option value="pre-workout">Pre-Workouts</option>
-          <option value="accessories">Gym Accessories</option>
+          <% const uniqueCategories = [...new Set(products.map(p => (p.category || '').trim()).filter(Boolean))]; %>
+          <% uniqueCategories.forEach(cat => { %>
+            <option value="<%= cat.toLowerCase() %>"><%= cat.toUpperCase() %></option>
+          <% }) %>
         </select>
       </div>
 
@@ -68,25 +76,38 @@
       </div>
     </div>
 
+    <% if (products.length === 0) { %>
+      <div class="glass-panel p-12 rounded-2xl border border-gray-800/80 text-center space-y-4">
+        <div class="text-4xl text-yellow-400/80">
+          <i class="fas fa-search" aria-hidden="true"></i>
+        </div>
+        <h2 class="text-xl font-bold text-white uppercase">No Matching Products Found</h2>
+        <p class="text-xs text-gray-400 max-w-md mx-auto">Try searching with a different keyword or browse our entire genuine supplement catalogue.</p>
+        <a href="/all/products" class="inline-block cyber-btn-gold px-6 py-2.5 rounded-lg text-xs font-bold uppercase tracking-widest">
+          View All Products
+        </a>
+      </div>
+    <% } %>
+
     <!-- Products Grid -->
     <div id="productContainer" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 w-full">
       <% products.forEach(product => { %>
-        <div class="product-card cyber-card p-4 rounded-xl relative group flex flex-col justify-between" 
-             data-category="<%= product.category %>" 
-             data-price="<%= product.price %>" 
-             data-date="<%= product.createdAt ? product.createdAt.getTime() : 0 %>">
-          
-          <!-- Discount badge overlay -->
+        <div class="product-card cyber-card p-4 rounded-xl relative group flex flex-col justify-between"
+             data-category="<%= (product.category || '').toLowerCase().trim() %>"
+             data-price="<%= Number(product.price) || 0 %>"
+             data-date="<%= product.createdAt ? new Date(product.createdAt).getTime() : 0 %>">
+
+          <!-- Genuine badge overlay -->
           <span class="absolute top-3 left-3 bg-yellow-400 text-black text-[9px] font-extrabold px-2 py-0.5 tracking-widest uppercase rounded z-10 shadow-[0_0_10px_rgba(245,197,24,0.4)]">
             GENUINE
           </span>
-          
+
           <div class="space-y-4">
             <!-- Thumbnail view -->
             <div class="relative rounded-lg overflow-hidden bg-black/20 aspect-square flex items-center justify-center border border-gray-900/60 group-hover:border-yellow-400/30 transition-colors duration-300">
-              <a href="/show/this/product/<%= product._id %>" class="w-full h-full">
-                <img src="<%= product.image || 'https://via.placeholder.com/150' %>" 
-                     alt="<%= product.name %>" 
+              <a href="/show/this/product/<%= product._id %>" class="w-full h-full flex items-center justify-center">
+                <img src="<%= product.image || '/images/logo.png' %>"
+                     alt="<%= product.name %>"
                      class="w-full h-full object-contain p-2 transition-transform duration-500 group-hover:scale-105">
               </a>
             </div>
@@ -99,7 +120,6 @@
                   <%= product.name %>
                 </h3>
               </a>
-              <!-- Dummy stars to build high-end feel -->
               <div class="flex items-center space-x-1 py-1">
                 <div class="flex text-yellow-400 text-xs gap-0.5">
                   <i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i>
@@ -112,12 +132,12 @@
           <!-- Bottom Panel price & CTA -->
           <div class="pt-4 mt-4 border-t border-gray-900/80 flex items-center justify-between gap-2">
             <div>
-              <span class="block text-[8px] font-bold text-gray-500 uppercase tracking-widest">Base Price</span>
-              <span class="text-sm font-extrabold text-white">₹<%= product.price %></span>
+              <span class="block text-[8px] font-bold text-gray-500 uppercase tracking-widest">Starting At</span>
+              <span class="text-sm font-extrabold text-white"><%= product.price > 0 ? `₹${product.price}` : 'View Options' %></span>
             </div>
             <a href="/show/this/product/<%= product._id %>" class="cyber-btn-gold px-3.5 py-2 rounded-lg text-[10px] font-bold uppercase tracking-widest flex items-center gap-1.5">
               <span>View Details</span>
-              <i class="fas fa-arrow-right text-[8px]"></i>
+              <i class="fas fa-arrow-right text-[8px]" aria-hidden="true"></i>
             </a>
           </div>
 
@@ -126,6 +146,8 @@
     </div>
   </main>
 
+  <%- include('components/footer.ejs') %>
+
   <!-- Interactive script filters -->
   <script>
     const categorySelect = document.getElementById("categorySelect");
@@ -133,19 +155,17 @@
     const productContainer = document.getElementById("productContainer");
     const productCount = document.getElementById("productCount");
 
-    let products = Array.from(document.querySelectorAll(".product-card"));
+    const products = Array.from(document.querySelectorAll(".product-card"));
 
     function filterAndSortProducts() {
       const selectedCategory = categorySelect.value.toLowerCase().trim();
       const sortBy = sortSelect.value;
 
-      // 1. Filter
       let visibleProducts = products.filter(product => {
         const category = (product.getAttribute("data-category") || "").toLowerCase().trim();
         return !selectedCategory || category === selectedCategory;
       });
 
-      // 2. Sort
       if (sortBy === "priceLow") {
         visibleProducts.sort((a, b) => parseFloat(a.getAttribute("data-price")) - parseFloat(b.getAttribute("data-price")));
       } else if (sortBy === "priceHigh") {
@@ -154,18 +174,15 @@
         visibleProducts.sort((a, b) => parseFloat(b.getAttribute("data-date")) - parseFloat(a.getAttribute("data-date")));
       }
 
-      // 3. Clear container & Append
       productContainer.innerHTML = "";
       visibleProducts.forEach(product => productContainer.appendChild(product));
-      
-      // Update count text
+
       productCount.textContent = `${visibleProducts.length} product${visibleProducts.length === 1 ? '' : 's'} found`;
     }
 
     categorySelect.addEventListener("change", filterAndSortProducts);
     sortSelect.addEventListener("change", filterAndSortProducts);
-    
-    // Initial counting check
+
     filterAndSortProducts();
   </script>
   <script src="/js/security.js"></script>

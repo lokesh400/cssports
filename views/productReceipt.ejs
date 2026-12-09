@@ -3,17 +3,17 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Invoice Receipt - CS Sports & Nutrition</title>
-    
+    <title>Invoice Receipt - CS Sports &amp; Nutrition</title>
+    <link rel="icon" type="image/png" href="/images/logo.png">
+
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet" />
-    
+
     <script src="https://cdn.tailwindcss.com/3.4.16"></script>
-    
+
     <link rel="stylesheet" href="/styles/index.css">
-    
+
     <style>
-        /* Print Styles overrides to prevent ink waste */
         @media print {
             body {
                 background: #ffffff !important;
@@ -29,9 +29,6 @@
                 box-shadow: none !important;
                 color: #000000 !important;
                 padding: 0 !important;
-            }
-            .print-border {
-                border: 1px solid #dddddd !important;
             }
             .text-white, .text-gray-100, .text-gray-300, .text-gray-400 {
                 color: #000000 !important;
@@ -49,23 +46,23 @@
 
 <body class="bg-[#060609] text-gray-100 cyber-grid min-h-screen py-12 px-4 flex items-center justify-center relative overflow-x-hidden">
 
-    <!-- Floating visual visual backgrounds (hidden during print) -->
+    <!-- Floating visual backgrounds (hidden during print) -->
     <div class="absolute top-[-10%] right-[-10%] w-[30rem] h-[30rem] rounded-full bg-yellow-400/5 blur-[120px] pointer-events-none z-0 no-print"></div>
     <div class="absolute bottom-[-10%] left-[-10%] w-[30rem] h-[30rem] rounded-full bg-yellow-400/5 blur-[120px] pointer-events-none z-0 no-print"></div>
 
     <div class="max-w-3xl w-full relative z-10 glass-panel p-8 rounded-2xl border border-gray-800/80 shadow-[0_0_50px_rgba(0,0,0,0.8)] space-y-6">
-        
+
         <!-- Header -->
         <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 pb-6 border-b border-gray-900/60">
             <div class="flex items-center space-x-3">
                 <img src="/images/logo.png" alt="Company Logo" class="h-12 w-12 rounded-full border border-gray-800" />
                 <div>
-                    <h1 class="text-xl font-extrabold text-white tracking-widest style-glow">CS SPORTS & NUTRITION</h1>
+                    <h1 class="text-xl font-extrabold text-white tracking-widest">CS SPORTS &amp; NUTRITION</h1>
                     <p class="text-[9px] font-bold text-yellow-400/80 tracking-widest uppercase">Official Dispatch Ledger</p>
                 </div>
             </div>
             <div class="sm:text-right font-mono">
-                <span class="block text-[8px] font-bold text-gray-500 uppercase tracking-widest">Order Reference</span>
+                <span class="block text-[9px] font-bold text-gray-500 uppercase tracking-widest">Order Reference</span>
                 <span class="text-xs font-bold text-gray-300"><%= order._id %></span>
                 <p class="text-[10px] text-gray-500 font-semibold mt-1">Date: <%= new Date(order.createdAt).toLocaleDateString() %></p>
             </div>
@@ -76,17 +73,21 @@
             <div class="space-y-1">
                 <h3 class="text-[10px] font-bold text-yellow-400/80 uppercase tracking-widest">Client Profile</h3>
                 <div class="text-xs text-gray-300 space-y-0.5">
-                    <p class="font-bold text-white text-sm"><%= order.address.name %></p>
-                    <p class="font-mono text-gray-400"><%= order.userEmail %></p>
-                    <p class="text-gray-400"><%= order.userPhone %></p>
+                    <p class="font-bold text-white text-sm"><%= order.address?.name || order.user?.name || 'Customer' %></p>
+                    <p class="font-mono text-gray-400"><%= order.user?.email || 'N/A' %></p>
+                    <p class="text-gray-400"><%= order.user?.mobile || order.user?.contactNumber || 'N/A' %></p>
                 </div>
             </div>
-            
+
             <div class="space-y-1 md:border-l md:border-gray-900 md:pl-6">
                 <h3 class="text-[10px] font-bold text-yellow-400/80 uppercase tracking-widest">Dispatch Coordinates</h3>
                 <div class="text-xs text-gray-300 space-y-0.5">
-                    <p><%= order.address.street %></p>
-                    <p><%= order.address.city %>, <%= order.address.state %> - <%= order.address.pincode %></p>
+                    <% if (order.address && order.address.street) { %>
+                        <p><%= order.address.street %></p>
+                        <p><%= order.address.city %>, <%= order.address.state %> - <%= order.address.pincode %></p>
+                    <% } else { %>
+                        <p class="text-gray-500">Address details unavailable</p>
+                    <% } %>
                 </div>
             </div>
         </div>
@@ -108,8 +109,8 @@
                         <% order.products.forEach(item => { %>
                         <tr>
                             <td class="px-4 py-3">
-                                <span class="block font-bold text-white"><%= item.product.name %></span>
-                                <span class="text-[10px] text-gray-500 uppercase"><%= item.size %> • <%= item.flavour %></span>
+                                <span class="block font-bold text-white"><%= item.product ? item.product.name : 'Supplement (Discontinued)' %></span>
+                                <span class="text-[10px] text-gray-500 uppercase"><%= item.size || 'Standard' %> • <%= item.flavour || 'Classic' %></span>
                             </td>
                             <td class="px-4 py-3 text-center font-bold"><%= item.quantity %></td>
                             <td class="px-4 py-3 text-right font-mono">₹<%= item.price %></td>
@@ -123,11 +124,11 @@
 
         <!-- Financial Breakdown Matrix -->
         <div class="flex flex-col sm:flex-row justify-between gap-6 pt-4 border-t border-gray-900/60">
-            
+
             <!-- Shipping Corporate details -->
             <div class="space-y-1 font-mono text-[9px] text-gray-500 leading-normal max-w-sm">
                 <p class="font-bold text-gray-400 uppercase tracking-widest text-[10px]">Shipper Details</p>
-                <p class="font-bold text-gray-300">CS Sports & Nutrition Store</p>
+                <p class="font-bold text-gray-300">CS Sports &amp; Nutrition Store</p>
                 <p>Shop no-2, Sec-64, Near Vamdev Mega Mart</p>
                 <p>Ballabgarh Faridabad, Haryana - 121004</p>
                 <p class="text-yellow-400/80 font-bold">+91 9582340505</p>
@@ -160,14 +161,14 @@
                 </span>
             </div>
 
-            <button onclick="window.print()" class="no-print cyber-btn-gold px-6 py-3 rounded-lg text-xs font-bold uppercase tracking-widest flex items-center gap-2">
-                <i class="fas fa-print text-sm"></i>
+            <button type="button" onclick="window.print()" class="no-print cyber-btn-gold px-6 py-3 rounded-lg text-xs font-bold uppercase tracking-widest flex items-center gap-2">
+                <i class="fas fa-print text-sm" aria-hidden="true"></i>
                 <span>Download Invoice Receipt</span>
             </button>
         </div>
 
     </div>
 
-    <script src="/js/security.js" ></script>
+    <script src="/js/security.js"></script>
 </body>
 </html>

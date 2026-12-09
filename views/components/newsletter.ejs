@@ -4,7 +4,7 @@
       <!-- Background highlight -->
       <div class="absolute -top-24 -left-24 w-48 h-48 rounded-full bg-yellow-400/5 blur-3xl pointer-events-none"></div>
       <div class="absolute -bottom-24 -right-24 w-48 h-48 rounded-full bg-yellow-400/5 blur-3xl pointer-events-none"></div>
-      
+
       <div class="max-w-2xl mx-auto space-y-6">
         <h2 class="text-2xl md:text-3xl font-extrabold text-white tracking-wide">
           JOIN OUR ELITE FITNESS REVOLUTION
@@ -12,15 +12,16 @@
         <p class="text-gray-400 text-sm leading-relaxed">
           Subscribe to acquire exclusive gear discounts, advanced supplementation science, and priority alerts for product drops.
         </p>
-        
-        <form class="flex flex-col sm:flex-row gap-3 max-w-lg mx-auto pt-2" onsubmit="event.preventDefault(); alert('Subscribed successfully!');">
-          <input type="email" required placeholder="Enter your email address" 
+
+        <form id="newsletter-form" action="/user/subscribe/to/newsletter" method="POST" class="flex flex-col sm:flex-row gap-3 max-w-lg mx-auto pt-2" novalidate>
+          <label for="newsletter-email" class="sr-only">Email address</label>
+          <input id="newsletter-email" name="email" type="email" required autocomplete="email" placeholder="Enter your email address"
             class="flex-grow py-3 px-5 bg-black/40 border border-gray-800 rounded-lg text-white placeholder-gray-500 focus:outline-none focus:border-yellow-400 focus:ring-1 focus:ring-yellow-400/30 text-sm transition-all duration-300">
-          <button type="submit" class="cyber-btn-gold py-3 px-8 rounded-lg text-xs font-bold uppercase tracking-wider whitespace-nowrap shadow-[0_0_15px_rgba(245,197,24,0.15)]">
+          <button type="submit" id="newsletter-submit" class="cyber-btn-gold py-3 px-8 rounded-lg text-xs font-bold uppercase tracking-wider whitespace-nowrap shadow-[0_0_15px_rgba(245,197,24,0.15)]">
             Subscribe
           </button>
         </form>
-        
+
         <p class="text-gray-500 text-[11px]">
           By subscribing, you agree to our Privacy Policy and consent to receive athletic performance newsletters.
         </p>
@@ -28,3 +29,52 @@
     </div>
   </div>
 </section>
+
+<script>
+  (function () {
+    const form = document.getElementById('newsletter-form');
+    const emailInput = document.getElementById('newsletter-email');
+    const submitBtn = document.getElementById('newsletter-submit');
+    if (!form) return;
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const email = emailInput.value.trim();
+      if (!email || !emailInput.checkValidity()) {
+        window.showToast('Please enter a valid email address.', 'error');
+        emailInput.focus();
+        return;
+      }
+
+      const originalLabel = submitBtn.textContent;
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Subscribing...';
+
+      try {
+        const response = await fetch('/user/subscribe/to/newsletter', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json',
+          },
+          body: JSON.stringify({ email }),
+        });
+        const data = await response.json();
+        if (response.ok && data.success) {
+          window.showToast(
+            data.message || 'Subscribed successfully!',
+            data.alreadySubscribed ? 'info' : 'success'
+          );
+          if (!data.alreadySubscribed) form.reset();
+        } else {
+          window.showToast(data.message || 'Could not subscribe right now.', 'error');
+        }
+      } catch (err) {
+        window.showToast('Unable to subscribe right now. Please try again.', 'error');
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = originalLabel;
+      }
+    });
+  })();
+</script>

@@ -1,28 +1,28 @@
-<nav id="navbar" class="glass-nav sticky top-0 left-0 w-full z-50 px-6 py-3 transition-all duration-300">
-    <div class="max-w-7xl mx-auto flex justify-between items-center">
+<nav id="navbar" class="glass-nav sticky top-0 left-0 w-full z-50 px-4 sm:px-6 py-3 transition-all duration-300">
+    <div class="max-w-7xl mx-auto flex justify-between items-center gap-3">
         <!-- Logo and Brand -->
-        <a href="/" class="flex items-center space-x-3 group">
+        <a href="/" class="flex items-center space-x-3 group shrink-0">
             <div class="relative">
-                <img src="/images/logo.png" alt="Logo" class="h-14 w-14 rounded-full border border-gray-800 transition-transform duration-500 group-hover:rotate-12 group-hover:scale-105">
+                <img src="/images/logo.png" alt="CS Sports Logo" class="h-12 w-12 sm:h-14 sm:w-14 rounded-full border border-gray-800 transition-transform duration-500 group-hover:rotate-12 group-hover:scale-105">
                 <div class="absolute inset-0 rounded-full bg-yellow-400/20 blur opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
             </div>
             <div class="relative hidden sm:block">
-                <img src="/images/builder.png" alt="Logo" class="h-10 w-10 absolute -top-5 -right-6 opacity-40 group-hover:opacity-80 transition-opacity duration-300">
-                <span class="font-extrabold text-xl tracking-wider text-white bg-clip-text transition-all duration-300 group-hover:text-yellow-300" style="color: #f5c518; text-shadow: 0 0 10px rgba(245, 197, 24, 0.3);">
-                    CS SPORTS & NUTRITION
+                <img src="/images/builder.png" alt="" aria-hidden="true" class="h-10 w-10 absolute -top-5 -right-6 opacity-40 group-hover:opacity-80 transition-opacity duration-300">
+                <span class="font-extrabold text-lg lg:text-xl tracking-wider transition-all duration-300 group-hover:text-yellow-300" style="color: #f5c518; text-shadow: 0 0 10px rgba(245, 197, 24, 0.3);">
+                    CS SPORTS &amp; NUTRITION
                 </span>
             </div>
         </a>
 
         <!-- Search Bar (Desktop) -->
-        <div id="searchContainer" class="relative hidden md:flex items-center w-full max-w-md mx-8">
-            <form action="/search/products" method="GET" class="w-full flex">
+        <search id="searchContainer" class="relative hidden md:flex items-center w-full max-w-md mx-4 lg:mx-8">
+            <form action="/search/products" method="GET" class="w-full flex relative">
                 <div class="relative w-full">
-                    <input type="text" name="query"
-                        class="w-full pl-10 pr-24 py-2 bg-black/40 border border-gray-800 rounded-full text-white placeholder-gray-500 focus:outline-none focus:border-yellow-400 focus:ring-1 focus:ring-yellow-400/50 hover:bg-black/60 transition-all duration-300"
+                    <input type="search" name="query" aria-label="Search supplements and accessories"
+                        class="w-full pl-10 pr-24 py-2 bg-black/40 border border-gray-800 rounded-full text-white placeholder-gray-500 focus:outline-none focus:border-yellow-400 focus:ring-1 focus:ring-yellow-400/50 hover:bg-black/60 transition-all duration-300 text-sm"
                         placeholder="Search supplements, accessories..." />
                     <div class="absolute inset-y-0 left-3.5 flex items-center pointer-events-none">
-                        <i class="fas fa-search text-gray-500"></i>
+                        <i class="fas fa-search text-gray-500" aria-hidden="true"></i>
                     </div>
                 </div>
                 <button type="submit"
@@ -30,41 +30,67 @@
                     Search
                 </button>
             </form>
-        </div>
+        </search>
 
         <!-- Icons and Actions -->
-        <div class="flex items-center space-x-2">
+        <div class="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
             <!-- Search Icon (Mobile) -->
-            <button id="searchBtnMobile" class="md:hidden p-2.5 rounded-full text-gray-400 hover:text-yellow-400 hover:bg-white/5 transition-all duration-300">
-                <i class="fas fa-search text-lg"></i>
+            <button type="button" id="searchBtnMobile" aria-label="Open product search"
+                class="md:hidden p-2.5 rounded-full text-gray-400 hover:text-yellow-400 hover:bg-white/5 transition-all duration-300">
+                <i class="fas fa-search text-lg" aria-hidden="true"></i>
             </button>
 
-            <!-- Cart Icon -->
-            <a href="/my/cart" class="relative group">
-                <button class="p-2.5 rounded-full text-gray-400 hover:text-yellow-400 hover:bg-white/5 transition-all duration-300">
-                    <i class="fas fa-shopping-cart text-lg"></i>
-                </button>
-                <span class="absolute -top-1 -right-1 bg-yellow-400 text-black font-extrabold text-[10px] w-5 h-5 rounded-full flex items-center justify-center border-2 border-[#060609] group-hover:scale-110 transition-transform duration-300">
-                    !
+            <!-- Cart Link -->
+            <a href="/my/cart" aria-label="Shopping cart" title="My Cart"
+                class="relative group p-2.5 rounded-full text-gray-400 hover:text-yellow-400 hover:bg-white/5 transition-all duration-300 inline-flex items-center justify-center">
+                <i class="fas fa-shopping-cart text-lg" aria-hidden="true"></i>
+                <% const navCartCount = Number(locals.cartCount) || 0; %>
+                <span id="nav-cart-badge"
+                    class="absolute -top-0.5 -right-0.5 <%= navCartCount > 0 ? 'bg-yellow-400 text-black' : 'bg-gray-800 text-gray-300' %> font-extrabold text-[10px] min-w-[1.25rem] h-5 px-1 rounded-full flex items-center justify-center border-2 border-[#060609] group-hover:scale-110 transition-transform duration-300">
+                    <%= navCartCount %>
                 </span>
             </a>
 
-            <!-- User Icon -->
-            <a href="/user/details">
-                <button class="p-2.5 rounded-full text-gray-400 hover:text-yellow-400 hover:bg-white/5 transition-all duration-300">
-                    <i class="fas fa-user text-lg"></i>
-                </button>
-            </a>
+            <% if (locals.currUser) { %>
+                <!-- Profile Link -->
+                <a href="/user/details" title="My Profile" aria-label="My Profile"
+                    class="p-2.5 rounded-full text-gray-300 hover:text-yellow-400 hover:bg-white/5 transition-all duration-300 inline-flex items-center gap-1.5">
+                    <i class="fas fa-user-circle text-lg text-yellow-400" aria-hidden="true"></i>
+                    <span class="hidden lg:inline text-xs font-bold tracking-wide max-w-[100px] truncate"><%= locals.currUser.name || 'Profile' %></span>
+                </a>
 
-            <% if (locals.currUser && locals.currUser.role === 'admin') { %>
-                <!-- Admin Quick Link -->
-                <a href="/admin" title="Admin Control Citadel">
-                    <button class="p-2.5 rounded-full text-red-500 hover:text-red-400 hover:bg-white/5 transition-all duration-300 relative group">
-                        <i class="fas fa-tools text-lg animate-pulse"></i>
-                        <span class="absolute -top-1 -right-1 bg-red-600 text-white font-extrabold text-[8px] px-1 rounded-full border border-[#060609]">
+                <!-- Orders Quick Link -->
+                <a href="/my/orders" title="My Orders" aria-label="My Orders"
+                    class="hidden sm:inline-flex p-2.5 rounded-full text-gray-400 hover:text-yellow-400 hover:bg-white/5 transition-all duration-300">
+                    <i class="fas fa-box text-base" aria-hidden="true"></i>
+                </a>
+
+                <% if (locals.currUser.role === 'admin') { %>
+                    <!-- Admin Quick Link -->
+                    <a href="/admin" title="Admin Control Citadel" aria-label="Admin Dashboard"
+                        class="p-2.5 rounded-full text-red-500 hover:text-red-400 hover:bg-white/5 transition-all duration-300 relative group inline-flex items-center justify-center">
+                        <i class="fas fa-tools text-lg" aria-hidden="true"></i>
+                        <span class="absolute -top-0.5 -right-0.5 bg-red-600 text-white font-extrabold text-[8px] px-1 rounded-full border border-[#060609]">
                             ADM
                         </span>
-                    </button>
+                    </a>
+                <% } %>
+
+                <!-- Logout Link -->
+                <a href="/user/logout" title="Sign Out" aria-label="Sign Out"
+                    class="px-2.5 py-1.5 rounded-lg border border-gray-800 hover:border-red-500/50 text-gray-400 hover:text-red-400 hover:bg-red-500/5 text-[11px] font-bold uppercase tracking-wider transition-all duration-300 inline-flex items-center gap-1.5">
+                    <i class="fas fa-sign-out-alt" aria-hidden="true"></i>
+                    <span class="hidden md:inline">Logout</span>
+                </a>
+            <% } else { %>
+                <!-- Guest Auth Actions -->
+                <a href="/user/login"
+                    class="px-3.5 py-2 rounded-lg border border-gray-800 hover:border-yellow-400/60 text-gray-200 hover:text-yellow-400 text-xs font-bold uppercase tracking-wider transition-all duration-300">
+                    Sign In
+                </a>
+                <a href="/user/signup"
+                    class="hidden sm:inline-flex cyber-btn-gold px-3.5 py-2 rounded-lg text-xs font-bold uppercase tracking-wider">
+                    Sign Up
                 </a>
             <% } %>
         </div>
@@ -73,14 +99,14 @@
 
 <!-- Mobile Searchbar (hidden by default) -->
 <div id="mobileSearch" class="hidden md:hidden fixed top-0 left-0 right-0 bg-[#060609]/95 backdrop-blur-lg p-4 border-b border-gray-800 z-50 animate-slide-down">
-    <div class="relative">
-        <form action="/search/products" method="GET" class="flex w-full">
+    <search class="relative">
+        <form action="/search/products" method="GET" class="flex w-full relative">
             <div class="relative w-full">
-                <input type="text" name="query"
+                <input type="search" name="query" aria-label="Search products"
                     class="w-full pl-10 pr-24 py-2.5 bg-black/60 border border-gray-800 rounded-full text-white placeholder-gray-500 focus:outline-none focus:border-yellow-400 focus:ring-1 focus:ring-yellow-400/50"
                     placeholder="Search products..." />
                 <div class="absolute inset-y-0 left-3.5 flex items-center pointer-events-none">
-                    <i class="fas fa-search text-gray-500"></i>
+                    <i class="fas fa-search text-gray-500" aria-hidden="true"></i>
                 </div>
             </div>
             <button type="submit"
@@ -88,34 +114,35 @@
                 Search
             </button>
         </form>
-    </div>
+    </search>
 </div>
 
 <script>
-    const searchBtnMobile = document.getElementById('searchBtnMobile');
-    const mobileSearch = document.getElementById('mobileSearch');
-    const navbar = document.getElementById('navbar');
+    (function () {
+        const searchBtnMobile = document.getElementById('searchBtnMobile');
+        const mobileSearch = document.getElementById('mobileSearch');
+        if (!searchBtnMobile || !mobileSearch) return;
 
-    // Toggle search bar on mobile click
-    searchBtnMobile.addEventListener('click', (e) => {
-        e.stopPropagation();
-        mobileSearch.classList.toggle('hidden');
-    });
+        searchBtnMobile.addEventListener('click', (e) => {
+            e.stopPropagation();
+            mobileSearch.classList.toggle('hidden');
+            if (!mobileSearch.classList.contains('hidden')) {
+                mobileSearch.querySelector('input')?.focus();
+            }
+        });
 
-    // Close search when clicking anywhere else (on mobile)
-    window.addEventListener('click', (e) => {
-        if (!e.target.closest('#searchBtnMobile') && !e.target.closest('#mobileSearch')) {
-            mobileSearch.classList.add('hidden');
-        }
-    });
+        window.addEventListener('click', (e) => {
+            if (!e.target.closest('#searchBtnMobile') && !e.target.closest('#mobileSearch')) {
+                mobileSearch.classList.add('hidden');
+            }
+        });
 
-    // Prevent click from closing search if clicking inside the search bar
-    mobileSearch.addEventListener('click', (e) => {
-        e.stopPropagation();
-    });
+        mobileSearch.addEventListener('click', (e) => {
+            e.stopPropagation();
+        });
+    })();
 </script>
 
 <link rel="stylesheet" href="/styles/toast.css">
 <script src="/js/toast.js"></script>
 <%- include('toast.ejs') %>
-

@@ -32,21 +32,6 @@
                 <p class="text-xs text-gray-400">Update cover assets for product id: <%= id %></p>
             </div>
 
-            <!-- Toasts/Flash Messages -->
-            <section id="toast-cont" class="space-y-2 text-xs">
-                <% if (success_msg && success_msg.length > 0 ) { %>
-                    <div class="p-3 bg-emerald-500/10 border border-emerald-500/20 rounded-lg text-emerald-400 font-bold uppercase tracking-wider text-center">
-                        <%= success_msg %>
-                    </div>
-                <% } %>
-                
-                <% if (error_msg && error_msg.length > 0) { %>
-                    <div class="p-3 bg-red-500/10 border border-red-500/20 rounded-lg text-red-400 font-bold uppercase tracking-wider text-center">
-                        <%= error_msg %>
-                    </div>
-                <% } %>
-            </section>
-
             <!-- Form -->
             <form enctype="multipart/form-data" action="/admin/update/flavour/image/<%= id %>?_method=PATCH" method="POST" class="space-y-4 text-xs font-semibold text-gray-300">
                 

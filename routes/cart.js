@@ -1,23 +1,14 @@
 const express = require("express");
 const mongoose = require("mongoose");
 const router = express.Router();
-const Cart = require("../models/Cart"); // Your Cart model
-const Product = require("../models/Product");
+const Cart = require("../models/Cart");
 const Order = require("../models/Order");
-const Review = require("../models/Review");
 const Flavour = require("../models/Flavour");
 const Razorpay = require("razorpay");
 const crypto = require("crypto");
 const User = require("../models/User");
-const {
-  isLoggedIn,
-  saveRedirectUrl,
-  isAdmin,
-  ensureAuthenticated,
-  hasAddress,
-} = require("../middlewares/login.js");
+const { isLoggedIn, hasAddress } = require("../middlewares/login.js");
 
-// Initialize Razorpay
 const razorpay = new Razorpay({
   key_id: process.env.rzp_key_id,
   key_secret: process.env.rzp_key_secret,
@@ -25,14 +16,19 @@ const razorpay = new Razorpay({
 
 router.use(express.json());
 
-router.get("/my/cart", saveRedirectUrl, isLoggedIn, hasAddress, async (req, res) => {
+function computeDelivery(items, subTotal) {
+  if (!items || items.length === 0) return 0;
+  return subTotal > 1000 ? 0 : 80;
+}
+
+router.get("/my/cart", isLoggedIn, hasAddress, async (req, res) => {
   try {
-    const userId = req.user.id;
+    const userId = req.user._id;
     let cart = await Cart.findOne({ user: userId }).populate("items.product");
 
     if (!cart) {
       return res.render("cart.ejs", {
-        cart: { items: [], deliveryCharges: 0 },
+        cart: { items: [], deliveryCharges: 0, subTotal: 0, totalAmount: 0 },
         subTotal: 0,
         totalAmount: 0,
         keyId: process.env.rzp_key_id,
@@ -41,76 +37,78 @@ router.get("/my/cart", saveRedirectUrl, isLoggedIn, hasAddress, async (req, res)
     }
 
     // Auto-heal: filter out deleted/null products
-    const originalLength = cart.items.length;
-    cart.items = cart.items.filter(item => item.product !== null);
-    
-    cart.deliveryCharges = cart.subTotal > 1000 ? 0 : 80;
-    cart.totalCharges = cart.subTotal + cart.deliveryCharges;
-    
-    if (cart.items.length !== originalLength) {
-      await cart.save();
-    } else {
-      await cart.save();
-    }
+    cart.items = cart.items.filter((item) => item.product !== null);
+    const computedSub = cart.items.reduce(
+      (acc, item) => acc + Number(item.price || 0) * Number(item.quantity || 0),
+      0
+    );
+    cart.deliveryCharges = computeDelivery(cart.items, computedSub);
+    await cart.save();
 
     res.render("cart.ejs", {
       cart,
       subTotal: cart.subTotal,
-      totalAmount: cart.totalCharges,
+      totalAmount: cart.totalAmount,
       keyId: process.env.rzp_key_id,
       currUser: req.user,
     });
-
   } catch (error) {
-    res.status(500).json({ message: "Internal Server Error" });
+    console.error("Cart page error:", error);
+    req.flash("error_msg", "Could not load your cart. Please try again.");
+    res.redirect("/");
   }
 });
 
-// add to cart
-router.post("/add/to/cart", saveRedirectUrl, isLoggedIn, async (req, res) => {
+// Add to cart
+router.post("/add/to/cart", isLoggedIn, async (req, res) => {
   try {
     const userId = req.user._id;
     const { productId, flavour, size, price, quantity } = req.body;
 
-    // Check if flavour exists for the product
+    if (!productId || !flavour || !size) {
+      return res
+        .status(400)
+        .json({ success: false, message: "Please select flavour and size." });
+    }
+
     const flavourDoc = await Flavour.findOne({ productId, flavour });
-
     if (!flavourDoc) {
-      return res.status(404).json({ success: false, message: "Flavour not found for this product." });
+      return res
+        .status(404)
+        .json({ success: false, message: "Flavour not found for this product." });
     }
 
-    // Validate selected size
-    const selectedSize = flavourDoc.sizes.find(s => s.size === size);
-
+    const selectedSize = flavourDoc.sizes.find((s) => s.size === size);
     if (!selectedSize) {
-      return res.status(400).json({ success: false, message: "Selected size is not available." });
+      return res
+        .status(400)
+        .json({ success: false, message: "Selected size is not available." });
     }
-    // Convert quantity to number
-    const qty = parseInt(quantity);
 
+    const qty = parseInt(quantity, 10);
     if (!qty || qty < 1) {
       return res.status(400).json({ success: false, message: "Invalid quantity." });
     }
 
+    const authoritativePrice = Number(selectedSize.price) || Number(price);
     let cart = await Cart.findOne({ user: userId });
 
     const newItem = {
       product: productId,
-      price: Number(price),
+      price: authoritativePrice,
       size,
       flavour,
-      quantity: qty
+      quantity: qty,
     };
 
     if (!cart) {
       cart = new Cart({
         user: userId,
         items: [newItem],
-        deliveryCharges: 50,
       });
     } else {
       const existingItemIndex = cart.items.findIndex(
-        item =>
+        (item) =>
           item.product.toString() === productId &&
           item.size === size &&
           item.flavour === flavour
@@ -123,117 +121,162 @@ router.post("/add/to/cart", saveRedirectUrl, isLoggedIn, async (req, res) => {
       }
     }
 
-    await cart.save();
-    return res.status(200).json({ success: true, message: "Item added to cart!", cart });
-
-  } catch (error) {
-    return res.status(500).json({ success: false, message: "Internal Server Error" });
-  }
-});
-
-router.get("/this/product/:id",saveRedirectUrl, isLoggedIn, async (req, res) => {
-  try {
-    const product = await Product.findById(req.params.id);
-    const reviews = await Review.find({ product: req.params.id })
-      .populate("user", "name")
-      .sort({ createdAt: -1 });
-
-    let relatedProducts = await Product.find({
-      category: product.category,
-      _id: { $ne: req.params.id },
-    });
-    relatedProducts = await Promise.all(
-      relatedProducts.map(async (prod) => {
-        const review = await Review.find({ product: prod._id });
-        prod = prod.toObject(); // Convert Mongoose document to plain object
-        prod.avgRating =
-          review.length > 0
-            ? review.reduce((sum, r) => sum + r.rating, 0) / review.length
-            : 0;
-        return prod;
-      })
+    const newSubTotal = cart.items.reduce(
+      (acc, item) => acc + Number(item.price || 0) * Number(item.quantity || 0),
+      0
     );
-    relatedProducts.sort((a, b) => {
-      if (b.avgRating === a.avgRating) {
-        return new Date(b.createdAt) - new Date(a.createdAt); // Newest first
-      }
-      return b.avgRating - a.avgRating; // Highest rating first
-    });
-    relatedProducts = relatedProducts.slice(0, 4);
-    res.render("thisProduct.ejs", {
-      product,
-      reviews,
-      relatedProducts,
-    });
-  } catch (err) {
-    res.status(500).send("Server error");
-  }
-});
+    cart.deliveryCharges = computeDelivery(cart.items, newSubTotal);
 
-//edit cart
-router.post("/update-quantity",saveRedirectUrl, isLoggedIn, async (req, res) => {
-  try {
-    const { userId, productId, change } = req.body;
-    if (!userId || !productId || change === undefined) {
-      return res.status(400).json({ message: "Missing required fields" });
-    }
-    let cart = await Cart.findOne({ user: userId });
-    if (!cart) return res.status(404).json({ message: "Cart not found" });
-    const itemIndex = cart.items.findIndex(
-      (item) => item.product.toString() === productId
-    );
-    if (itemIndex === -1)
-      return res.status(404).json({ message: "Item not found in cart" });
-    cart.items[itemIndex].quantity += change;
-    if (cart.items[itemIndex].quantity <= 0) {
-      cart.items.splice(itemIndex, 1); // Remove item if quantity is 0
-    }
     await cart.save();
-    return res.json({ success: true });
+    const cartCount = cart.items.reduce((sum, item) => sum + item.quantity, 0);
+
+    return res.status(200).json({
+      success: true,
+      message: "Added to cart!",
+      cart,
+      cartCount,
+    });
   } catch (error) {
-    return res.status(500).json({ message: "Server error" });
+    console.error("Add to cart error:", error);
+    return res
+      .status(500)
+      .json({ success: false, message: "Could not add item to cart." });
   }
 });
 
-// 🗑 Remove item from cart
-router.delete("/delete/this/product", isLoggedIn, async (req, res) => {
-  const userId = req.user;
+// Redirect legacy /this/product/:id cleanly to canonical product page
+router.get("/this/product/:id", (req, res) => {
+  return res.redirect(`/show/this/product/${req.params.id}`);
+});
+
+// Edit cart quantity (supports itemId or productId)
+router.post("/update-quantity", isLoggedIn, async (req, res) => {
   try {
+    const userId = req.user._id;
+    const { itemId, productId, change } = req.body;
+    const delta = Number(change);
+
+    if ((!itemId && !productId) || Number.isNaN(delta)) {
+      return res
+        .status(400)
+        .json({ success: false, message: "Missing required fields." });
+    }
+
     const cart = await Cart.findOne({ user: userId });
-    if (!cart) return res.status(404).json({ message: "Cart not found" });
-    cart.items = cart.items.filter((item) => {
-      const prodId = item.product ? (item.product._id || item.product) : null;
-      const prodIdStr = prodId ? prodId.toString() : null;
-      const itemIdStr = item._id ? item._id.toString() : null;
-      
-      return prodIdStr !== req.body.id && itemIdStr !== req.body.id;
+    if (!cart) {
+      return res.status(404).json({ success: false, message: "Cart not found." });
+    }
+
+    const itemIndex = cart.items.findIndex((item) => {
+      if (itemId && item._id && item._id.toString() === itemId) return true;
+      if (productId && item.product && item.product.toString() === productId) return true;
+      return false;
     });
+
+    if (itemIndex === -1) {
+      return res
+        .status(404)
+        .json({ success: false, message: "Item not found in cart." });
+    }
+
+    cart.items[itemIndex].quantity += delta;
+    if (cart.items[itemIndex].quantity <= 0) {
+      cart.items.splice(itemIndex, 1);
+    }
+
+    const newSubTotal = cart.items.reduce(
+      (acc, item) => acc + Number(item.price || 0) * Number(item.quantity || 0),
+      0
+    );
+    cart.deliveryCharges = computeDelivery(cart.items, newSubTotal);
+
     await cart.save();
-    res.json({ message: "Item removed from cart" });
+    return res.json({
+      success: true,
+      message: "Cart updated.",
+      cartCount: cart.items.reduce((s, i) => s + i.quantity, 0),
+    });
   } catch (error) {
-    res.status(500).json({ message: "Server error", error });
+    console.error("Update quantity error:", error);
+    return res.status(500).json({ success: false, message: "Server error." });
   }
 });
 
-// 🔥 Create Razorpay Order
+// Remove item from cart
+router.delete("/delete/this/product", isLoggedIn, async (req, res) => {
+  const userId = req.user._id;
+  try {
+    const targetId = req.body.id;
+    const cart = await Cart.findOne({ user: userId });
+    if (!cart) {
+      return res.status(404).json({ success: false, message: "Cart not found." });
+    }
+
+    const itemMatch = cart.items.some((item) => {
+      const itemIdStr = item._id ? item._id.toString() : null;
+      return itemIdStr === targetId;
+    });
+
+    cart.items = cart.items.filter((item) => {
+      const itemIdStr = item._id ? item._id.toString() : null;
+      const prodId = item.product ? item.product._id || item.product : null;
+      const prodIdStr = prodId ? prodId.toString() : null;
+      if (itemMatch) {
+        return itemIdStr !== targetId;
+      }
+      return prodIdStr !== targetId && itemIdStr !== targetId;
+    });
+
+    const newSubTotal = cart.items.reduce(
+      (acc, item) => acc + Number(item.price || 0) * Number(item.quantity || 0),
+      0
+    );
+    cart.deliveryCharges = computeDelivery(cart.items, newSubTotal);
+
+    await cart.save();
+    return res.json({
+      success: true,
+      message: "Item removed from cart.",
+      cartCount: cart.items.reduce((s, i) => s + i.quantity, 0),
+    });
+  } catch (error) {
+    console.error("Remove cart item error:", error);
+    return res.status(500).json({ success: false, message: "Server error." });
+  }
+});
+
+// Create Razorpay Order
 router.post("/cart/create-order", isLoggedIn, async (req, res) => {
-  const { userId } = req.body;
+  const userId = req.user._id;
   try {
     const cart = await Cart.findOne({ user: userId }).populate("items.product");
-    if (!cart || cart.items.length === 0)
-      return res.status(400).json({ message: "Cart is empty" });
-    const totalAmount = cart.deliveryCharges + cart.subTotal;
+    if (!cart || cart.items.length === 0) {
+      return res.status(400).json({ success: false, message: "Your cart is empty." });
+    }
+
+    cart.items = cart.items.filter((item) => item.product !== null);
+    if (cart.items.length === 0) {
+      return res.status(400).json({ success: false, message: "Your cart has no available items." });
+    }
+
+    const subTotal = cart.items.reduce(
+      (acc, item) => acc + Number(item.price || 0) * Number(item.quantity || 0),
+      0
+    );
+    const deliveryCharges = computeDelivery(cart.items, subTotal);
+    const totalAmount = deliveryCharges + subTotal;
+
     const options = {
-      amount: totalAmount * 100, // Razorpay requires amount in paise
+      amount: Math.round(totalAmount * 100),
       currency: "INR",
-      receipt: `receipt_${Math.random().toString(36).substr(2, 9)}`,
+      receipt: `receipt_${Math.random().toString(36).slice(2, 11)}`,
     };
 
     const order = await razorpay.orders.create(options);
-    
-    // Create the order in database with "pending" paymentStatus immediately
+
     const userAdd = await User.findById(userId);
     const userAddress = userAdd ? userAdd.address : null;
+
     const newOrder = new Order({
       user: userId,
       products: cart.items.map((item) => ({
@@ -241,58 +284,53 @@ router.post("/cart/create-order", isLoggedIn, async (req, res) => {
         quantity: item.quantity,
         size: item.size,
         price: item.price,
-        flavour: item.flavour
+        flavour: item.flavour,
       })),
-      subTotal: cart.subTotal,
-      deliveryCharges: cart.deliveryCharges,
-      totalAmount: totalAmount,
+      subTotal,
+      deliveryCharges,
+      totalAmount,
       paymentMode: "Prepaid",
       paymentStatus: "pending",
       status: "pending",
       address: userAddress,
-      razorpayOrderId: order.id
+      razorpayOrderId: order.id,
     });
     await newOrder.save();
 
-    res.json({ orderId: order.id, amount: totalAmount });
+    res.json({ success: true, orderId: order.id, amount: totalAmount });
   } catch (error) {
-    res.status(500).json({ message: "Error creating order", error });
+    console.error("Create Razorpay order error:", error);
+    res.status(500).json({ success: false, message: "Error creating payment order." });
   }
 });
 
 router.post("/cart/verify-payment", isLoggedIn, async (req, res) => {
   try {
-    const {
-      razorpay_order_id,
-      razorpay_payment_id,
-      razorpay_signature,
-      userId,
-    } = req.body;
-    if (
-      !razorpay_order_id ||
-      !razorpay_payment_id ||
-      !razorpay_signature ||
-      !userId
-    ) {
+    const { razorpay_order_id, razorpay_payment_id, razorpay_signature } = req.body;
+    const userId = req.user._id;
+
+    if (!razorpay_order_id || !razorpay_payment_id || !razorpay_signature) {
       return res
         .status(400)
-        .json({ message: "Missing required payment details" });
+        .json({ success: false, message: "Missing required payment details." });
     }
+
     const generatedSignature = crypto
       .createHmac("sha256", process.env.rzp_key_secret)
       .update(`${razorpay_order_id}|${razorpay_payment_id}`)
       .digest("hex");
+
     if (generatedSignature !== razorpay_signature) {
-      // Mark the existing order as failed
       const existingOrder = await Order.findOne({ razorpayOrderId: razorpay_order_id });
       if (existingOrder) {
         existingOrder.paymentStatus = "failed";
         await existingOrder.save();
       }
-      return res.status(400).json({ message: "Invalid payment signature" });
+      return res
+        .status(400)
+        .json({ success: false, message: "Invalid payment signature." });
     }
-    
-    // Find the existing order and mark as paid
+
     const existingOrder = await Order.findOne({ razorpayOrderId: razorpay_order_id });
     if (existingOrder) {
       existingOrder.paymentStatus = "paid";
@@ -300,24 +338,31 @@ router.post("/cart/verify-payment", isLoggedIn, async (req, res) => {
       existingOrder.razorpaySignature = razorpay_signature;
       await existingOrder.save();
     }
-    
-    const userObjectId = new mongoose.Types.ObjectId(userId);
-    await Cart.deleteOne({ user: userObjectId });
-    res.json({ message: "Payment successful! Order placed.", order: existingOrder });
+
+    await Cart.deleteOne({ user: userId });
+    res.json({
+      success: true,
+      message: "Payment successful! Order placed.",
+      order: existingOrder,
+    });
   } catch (error) {
-    res.status(500).json({ message: "Error verifying payment", error });
+    console.error("Verify payment error:", error);
+    res.status(500).json({ success: false, message: "Error verifying payment." });
   }
 });
 
-// ❌ Handle Prepaid payment failure status updates
+// Handle Prepaid payment failure status updates
 router.post("/cart/payment-failed", isLoggedIn, async (req, res) => {
   try {
     const { orderId } = req.body;
-    const order = await Order.findOne({ razorpayOrderId: orderId });
+    const order = await Order.findOne({
+      razorpayOrderId: orderId,
+      user: req.user._id,
+    });
     if (order) {
       order.paymentStatus = "failed";
       await order.save();
-      return res.json({ success: true, message: "Payment status set to failed." });
+      return res.json({ success: true, message: "Payment status updated." });
     }
     res.status(404).json({ success: false, message: "Order not found." });
   } catch (error) {
@@ -325,41 +370,54 @@ router.post("/cart/payment-failed", isLoggedIn, async (req, res) => {
   }
 });
 
-//cash on delivery
-router.get("/cart/cod",saveRedirectUrl, isLoggedIn, async (req, res) => {
+// Cash on delivery
+router.get("/cart/cod", isLoggedIn, hasAddress, async (req, res) => {
   try {
-    const userId = req.user.id;
-    const userObjectId = new mongoose.Types.ObjectId(userId);
-    const cart = await Cart.findOne({ user: userObjectId }).populate(
-      "items.product"
-    );
+    const userId = req.user._id;
+    const cart = await Cart.findOne({ user: userId }).populate("items.product");
     if (!cart || cart.items.length === 0) {
-      return res.status(400).json({ message: "Cart not found or is empty" });
+      req.flash("error_msg", "Your cart is empty.");
+      return res.redirect("/my/cart");
     }
+
+    cart.items = cart.items.filter((item) => item.product !== null);
+    if (cart.items.length === 0) {
+      req.flash("error_msg", "Your cart has no available items.");
+      return res.redirect("/my/cart");
+    }
+
+    const subTotal = cart.items.reduce(
+      (acc, item) => acc + Number(item.price || 0) * Number(item.quantity || 0),
+      0
+    );
+    const deliveryCharges = computeDelivery(cart.items, subTotal);
     const userAdd = await User.findById(userId);
     const userAddress = userAdd ? userAdd.address : null;
+
     const newOrder = new Order({
-      user: userObjectId,
+      user: userId,
       products: cart.items.map((item) => ({
         product: item.product._id,
         quantity: item.quantity,
         size: item.size,
         price: item.price,
-        flavour:item.flavour
+        flavour: item.flavour,
       })),
-      subTotal: cart.subTotal,
-      deliveryCharges: cart.deliveryCharges,
-      totalAmount: cart.deliveryCharges + cart.subTotal,
+      subTotal,
+      deliveryCharges,
+      totalAmount: deliveryCharges + subTotal,
       paymentMode: "Cash On Delivery",
       paymentStatus: "pending",
       status: "pending",
-      address: userAddress
+      address: userAddress,
     });
     await newOrder.save();
-    await Cart.deleteOne({ user: userObjectId });
-    res.redirect('/my/order-success');
+    await Cart.deleteOne({ user: userId });
+    res.redirect("/my/order-success");
   } catch (error) {
-    res.status(500).json({ message: "Error verifying payment", error });
+    console.error("COD error:", error);
+    req.flash("error_msg", "Could not place order. Please try again.");
+    res.redirect("/my/cart");
   }
 });
 
@@ -367,30 +425,31 @@ router.get("/my/order-success", isLoggedIn, (req, res) => {
   res.render("orderPlaced.ejs");
 });
 
-//get delivery charges
+// Get delivery charges
 router.get("/get/delivery/charges", isLoggedIn, async (req, res) => {
   try {
     const cart = await Cart.findOne({ user: req.user._id });
     if (!cart) {
-      res.json({ message: "no cart found" });
+      return res.json({ charge: 0, message: "₹0" });
     }
-    res.json({ charge: cart.deliveryCharges });
+    return res.json({ charge: cart.deliveryCharges || 0 });
   } catch (error) {
-    res.status(500).json({ message: "Error fetching delivery charges" });
+    return res.status(500).json({ message: "Error fetching delivery charges" });
   }
 });
 
-//update delivery charges of cart
+// Update delivery charges of cart
 router.get("/update/cart", isLoggedIn, async (req, res) => {
   const userId = req.user._id;
   try {
-    await Cart.findOneAndUpdate(
-      { user: userId }, // Filter by user ID
-      { deliveryCharges: 80 }, // Update delivery charges
-      { new: true } // Return the updated document
+    const updated = await Cart.findOneAndUpdate(
+      { user: userId },
+      { deliveryCharges: 80 },
+      { new: true }
     );
+    return res.json({ success: true, cart: updated });
   } catch (error) {
-    // Suppressed log
+    return res.status(500).json({ success: false, message: "Could not update cart." });
   }
 });
 

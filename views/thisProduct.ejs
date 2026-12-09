@@ -3,12 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title><%= product.name %> - CS Sports & Nutrition</title>
-  
+  <title><%= product.name %> - CS Sports &amp; Nutrition</title>
+  <link rel="icon" type="image/png" href="/images/logo.png">
+
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
   <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/remixicon/4.6.0/remixicon.min.css">
-  
+
   <script src="https://cdn.tailwindcss.com/3.4.16"></script>
   <link rel="stylesheet" href="/styles/index.css">
 </head>
@@ -17,25 +18,36 @@
 
   <%- include('components/navbar.ejs') %>
 
+  <%
+    const flavourList = Array.isArray(product.flavour) ? product.flavour : [];
+    const firstFlavour = flavourList[0] || null;
+    const firstImages = firstFlavour && Array.isArray(firstFlavour.images) && firstFlavour.images.length > 0
+      ? firstFlavour.images
+      : (product.image ? [product.image] : ['/images/logo.png']);
+    const firstSizes = firstFlavour && Array.isArray(firstFlavour.sizes) ? firstFlavour.sizes : [];
+    const firstSize = firstSizes[0] || null;
+    const productReviews = Array.isArray(reviews) ? reviews : (Array.isArray(product.reviews) ? product.reviews : []);
+  %>
+
   <!-- Ambient light blobs -->
   <div class="absolute top-[20%] left-[-10%] w-[30rem] h-[30rem] rounded-full bg-yellow-400/5 blur-[120px] pointer-events-none z-0"></div>
 
   <main class="max-w-7xl mx-auto px-6 py-12 relative z-10 space-y-12">
     <!-- Grand Product Pane Split -->
-    <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 glass-panel p-8 rounded-2xl border border-gray-800 shadow-2xl">
-      
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 glass-panel p-6 sm:p-8 rounded-2xl border border-gray-800 shadow-2xl">
+
       <!-- Left Column: Gallery -->
       <div class="space-y-6 flex flex-col justify-between">
-        <div class="relative group bg-black/30 border border-gray-800/80 rounded-xl p-6 flex items-center justify-center min-h-[380px] lg:min-h-[480px]">
-          <img id="main-image" src="<%= product.flavour[0].images[0] %>" alt="<%= product.name %>" class="max-h-[340px] lg:max-h-[420px] object-contain transition-transform duration-500 group-hover:scale-105" />
+        <div class="relative group bg-black/30 border border-gray-800/80 rounded-xl p-6 flex items-center justify-center min-h-[340px] lg:min-h-[460px]">
+          <img id="main-image" src="<%= firstImages[0] %>" alt="<%= product.name %>" class="max-h-[320px] lg:max-h-[420px] object-contain transition-transform duration-500 group-hover:scale-105" />
           <div class="absolute top-4 right-4 bg-yellow-400/10 border border-yellow-400/30 px-3 py-1 rounded text-[10px] font-bold text-yellow-400 uppercase tracking-widest">
             Genuine Product
           </div>
         </div>
-        
+
         <!-- Thumbnail Grid -->
         <div id="thumbnail-container" class="flex gap-3 overflow-x-auto pb-2">
-          <% product.flavour[0].images.forEach((img, i) => { %>
+          <% firstImages.forEach((img, i) => { %>
             <div class="w-20 h-20 shrink-0 bg-black/40 border border-gray-800 hover:border-yellow-400 rounded-lg p-1.5 cursor-pointer transition-all duration-300 thumbnail-wrapper <%= i === 0 ? 'border-yellow-400 shadow-[0_0_10px_rgba(245,197,24,0.15)]' : '' %>">
               <img src="<%= img %>" alt="Product thumbnail" class="w-full h-full object-contain thumbnail" />
             </div>
@@ -46,17 +58,19 @@
       <!-- Right Column: Product Configurations -->
       <div class="space-y-6 flex flex-col justify-between">
         <div class="space-y-4">
-          <div class="flex items-center gap-3">
+          <div class="flex flex-wrap items-center gap-3">
             <span class="text-xs font-bold uppercase tracking-widest text-yellow-400 px-2.5 py-1 bg-yellow-400/10 border border-yellow-400/20 rounded">
               <%= product.category ? product.category.toUpperCase() : 'SUPPLEMENT' %>
             </span>
-            <span class="text-xs text-gray-500 uppercase tracking-widest font-semibold">
-              BRAND: <%= product.brand %>
-            </span>
+            <% if (product.brand) { %>
+              <span class="text-xs text-gray-500 uppercase tracking-widest font-semibold">
+                BRAND: <%= product.brand %>
+              </span>
+            <% } %>
           </div>
 
           <h1 class="text-3xl font-extrabold text-white tracking-wide"><%= product.name %></h1>
-          
+
           <div class="flex items-center gap-2">
             <div class="flex text-yellow-400 text-sm">
               <i class="ri-star-fill"></i>
@@ -65,91 +79,102 @@
               <i class="ri-star-fill"></i>
               <i class="ri-star-fill"></i>
             </div>
-            <span class="text-gray-400 text-xs font-bold mt-0.5">(5.0 Rating / Verified Athlete Reviews)</span>
+            <span class="text-gray-400 text-xs font-bold mt-0.5">(<%= productReviews.length %> Verified Reviews)</span>
           </div>
 
           <div class="border-t border-gray-800/80 my-4"></div>
 
-          <p class="text-gray-400 text-sm leading-relaxed"><%= product.description %></p>
+          <p class="text-gray-400 text-sm leading-relaxed"><%= product.description || 'Lab-tested genuine supplement sourced directly from authorized distributors.' %></p>
         </div>
 
         <div class="space-y-6 mt-6">
-          <!-- Flavor Selection -->
-          <div class="space-y-2.5">
-            <label class="block text-xs font-bold tracking-widest text-gray-300 uppercase">Choose Flavor</label>
-            <div id="flavour-buttons" class="flex flex-wrap gap-2.5">
-              <% product.flavour.forEach((f, i) => { 
-                const fn = f.flavour.toLowerCase();
-                let fClass = 'border-gray-800 text-gray-400 hover:text-white hover:border-gray-600';
-                if (i === 0) {
-                  if (fn.includes('choc')) fClass = 'active flavor-choc border-[#8b5a2b] text-[#d2b48c] bg-rgba(139,90,43,0.15) shadow-[0_0_15px_rgba(139,90,43,0.3)]';
-                  else if (fn.includes('straw') || fn.includes('berry')) fClass = 'active flavor-straw border-pink-500 text-pink-300 bg-pink-500/10 shadow-[0_0_15px_rgba(255,0,127,0.3)]';
-                  else if (fn.includes('apple') || fn.includes('lime') || fn.includes('mint')) fClass = 'active flavor-apple border-green-500 text-green-300 bg-green-500/10 shadow-[0_0_15px_rgba(57,255,20,0.3)]';
-                  else fClass = 'active flavor-mango border-yellow-500 text-yellow-300 bg-yellow-500/10 shadow-[0_0_15px_rgba(245,197,24,0.3)]';
-                }
-              %>
-                <button class="flavour-btn text-xs font-semibold px-4.5 py-2.5 rounded-lg border uppercase tracking-wider transition-all duration-300 <%= fClass %>" data-index="<%= i %>" data-flavor-name="<%= f.flavour %>">
-                  <%= f.flavour %>
-                </button>
-              <% }) %>
+          <% if (flavourList.length > 0 && firstSizes.length > 0) { %>
+            <!-- Flavor Selection -->
+            <div class="space-y-2.5">
+              <label class="block text-xs font-bold tracking-widest text-gray-300 uppercase">Choose Flavor</label>
+              <div id="flavour-buttons" class="flex flex-wrap gap-2.5">
+                <% flavourList.forEach((f, i) => {
+                  const fn = (f.flavour || '').toLowerCase();
+                  let fClass = 'border-gray-800 text-gray-400 hover:text-white hover:border-gray-600';
+                  if (i === 0) {
+                    if (fn.includes('choc')) fClass = 'active flavor-choc border-[#8b5a2b] text-[#d2b48c] bg-[#8b5a2b]/15 shadow-[0_0_15px_rgba(139,90,43,0.3)]';
+                    else if (fn.includes('straw') || fn.includes('berry')) fClass = 'active flavor-straw border-pink-500 text-pink-300 bg-pink-500/10 shadow-[0_0_15px_rgba(255,0,127,0.3)]';
+                    else if (fn.includes('apple') || fn.includes('lime') || fn.includes('mint')) fClass = 'active flavor-apple border-green-500 text-green-300 bg-green-500/10 shadow-[0_0_15px_rgba(57,255,20,0.3)]';
+                    else fClass = 'active flavor-mango border-yellow-500 text-yellow-300 bg-yellow-500/10 shadow-[0_0_15px_rgba(245,197,24,0.3)]';
+                  }
+                %>
+                  <button type="button" class="flavour-btn text-xs font-semibold px-4 py-2.5 rounded-lg border uppercase tracking-wider transition-all duration-300 <%= fClass %>" data-index="<%= i %>" data-flavor-name="<%= f.flavour %>">
+                    <%= f.flavour %>
+                  </button>
+                <% }) %>
+              </div>
             </div>
-          </div>
 
-          <!-- Size Selection -->
-          <div class="space-y-2.5">
-            <label class="block text-xs font-bold tracking-widest text-gray-300 uppercase">Choose Package Size</label>
-            <div id="size-options" class="flex flex-wrap gap-2.5">
-              <% product.flavour[0].sizes.forEach((size, i) => { %>
-                <div class="size-option border text-xs font-bold uppercase tracking-wider px-4.5 py-2.5 rounded-lg cursor-pointer transition-all duration-300 <%= i === 0 ? 'bg-yellow-400/15 border-yellow-400 text-yellow-400 shadow-[0_0_12px_rgba(245,197,24,0.15)]' : 'border-gray-800 text-gray-400 hover:text-white hover:border-gray-600 bg-[#0d0e15]/40' %>"
-                     data-size="<%= size.size %>" data-price="<%= size.price %>">
-                  <%= size.size %> - ₹<%= size.price %>
-                </div>
-              <% }) %>
+            <!-- Size Selection -->
+            <div class="space-y-2.5">
+              <label class="block text-xs font-bold tracking-widest text-gray-300 uppercase">Choose Package Size</label>
+              <div id="size-options" class="flex flex-wrap gap-2.5">
+                <% firstSizes.forEach((size, i) => { %>
+                  <button type="button" class="size-option border text-xs font-bold uppercase tracking-wider px-4 py-2.5 rounded-lg cursor-pointer transition-all duration-300 <%= i === 0 ? 'bg-yellow-400/15 border-yellow-400 text-yellow-400 shadow-[0_0_12px_rgba(245,197,24,0.15)]' : 'border-gray-800 text-gray-400 hover:text-white hover:border-gray-600 bg-[#0d0e15]/40' %>"
+                       data-size="<%= size.size %>" data-price="<%= size.price %>">
+                    <%= size.size %> - ₹<%= size.price %>
+                  </button>
+                <% }) %>
+              </div>
             </div>
-          </div>
 
-          <!-- Price & Quantity unified row -->
-          <div class="flex flex-wrap items-center justify-between gap-6 bg-black/40 border border-gray-900 rounded-xl p-4.5">
-            <div>
-              <p class="text-sm font-bold text-gray-500 uppercase tracking-wider">ATHLETE SPECIAL PRICE</p>
-              <p class="text-2xl font-extrabold text-yellow-400 tracking-wide mt-1">₹<span id="selected-price"><%= product.flavour[0].sizes[0].price %></span></p>
-              <p class="text-[10px] text-gray-400 mt-0.5">INCLUSIVE OF ALL TAXES & FREE LAB DELIVERY</p>
-            </div>
-            
-            <div class="flex items-center bg-[#060609] border border-gray-800 rounded-lg p-1.5">
-              <button id="decrease" class="w-9 h-9 flex items-center justify-center text-gray-400 hover:text-white hover:bg-white/5 rounded transition-all font-bold text-lg">-</button>
-              <input type="number" id="quantity" value="1" min="1" class="w-12 text-center bg-transparent border-none focus:outline-none focus:ring-0 text-white font-extrabold text-sm" />
-              <button id="increase" class="w-9 h-9 flex items-center justify-center text-gray-400 hover:text-white hover:bg-white/5 rounded transition-all font-bold text-lg">+</button>
-            </div>
-          </div>
+            <!-- Price & Quantity unified row -->
+            <div class="flex flex-wrap items-center justify-between gap-6 bg-black/40 border border-gray-900 rounded-xl p-4">
+              <div>
+                <p class="text-sm font-bold text-gray-500 uppercase tracking-wider">ATHLETE SPECIAL PRICE</p>
+                <p class="text-2xl font-extrabold text-yellow-400 tracking-wide mt-1">₹<span id="selected-price"><%= firstSize ? firstSize.price : 0 %></span></p>
+                <p class="text-[10px] text-gray-400 mt-0.5">INCLUSIVE OF ALL TAXES &amp; FREE SHIPPING OVER ₹1000</p>
+              </div>
 
-          <!-- Checkout actions -->
-          <button id="add-to-cart-btn" class="cyber-btn-gold w-full py-4.5 rounded-xl text-sm font-extrabold uppercase tracking-widest shadow-[0_0_20px_rgba(245,197,24,0.2)]">
-            Add To Cart & Proceed
-          </button>
+              <div class="flex items-center bg-[#060609] border border-gray-800 rounded-lg p-1.5">
+                <button type="button" id="decrease" aria-label="Decrease quantity" class="w-9 h-9 flex items-center justify-center text-gray-400 hover:text-white hover:bg-white/5 rounded transition-all font-bold text-lg">-</button>
+                <input type="number" id="quantity" aria-label="Quantity" value="1" min="1" class="w-12 text-center bg-transparent border-none focus:outline-none focus:ring-0 text-white font-extrabold text-sm" />
+                <button type="button" id="increase" aria-label="Increase quantity" class="w-9 h-9 flex items-center justify-center text-gray-400 hover:text-white hover:bg-white/5 rounded transition-all font-bold text-lg">+</button>
+              </div>
+            </div>
+
+            <!-- Checkout actions -->
+            <button type="button" id="add-to-cart-btn" class="cyber-btn-gold w-full py-4 rounded-xl text-sm font-extrabold uppercase tracking-widest shadow-[0_0_20px_rgba(245,197,24,0.2)]">
+              Add To Cart &amp; Proceed
+            </button>
+          <% } else { %>
+            <div class="p-5 bg-yellow-400/5 border border-yellow-400/20 rounded-xl text-center space-y-2">
+              <p class="text-sm font-bold text-yellow-400 uppercase tracking-wider">Currently Restocking Flavours &amp; Sizes</p>
+              <p class="text-xs text-gray-400">Contact our store hotline (+91 9582340505) for instant availability.</p>
+            </div>
+          <% } %>
         </div>
       </div>
     </div>
 
     <!-- Reviews Grid Section -->
     <div class="glass-panel p-8 rounded-2xl border border-gray-800 shadow-xl space-y-6">
-      <h2 class="text-xl font-bold tracking-wider text-white border-l-3 border-yellow-400 pl-3">CUSTOMER ATHLETE REVIEWS</h2>
-      
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <h2 class="text-xl font-bold tracking-wider text-white border-l-4 border-yellow-400 pl-3">CUSTOMER ATHLETE REVIEWS</h2>
+        <a href="/this/product/add/review/<%= product._id %>" class="cyber-btn-outline px-4 py-2 rounded-lg text-xs font-bold uppercase tracking-widest">
+          <i class="fas fa-pen mr-1.5" aria-hidden="true"></i> Write a Review
+        </a>
+      </div>
+
       <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <% if (product.reviews && product.reviews.length > 0) { %>
-          <% product.reviews.forEach(review => { %>
+        <% if (productReviews.length > 0) { %>
+          <% productReviews.forEach(review => { %>
             <div class="bg-black/30 border border-gray-900 rounded-xl p-5 space-y-3 hover:border-gray-800 transition-colors duration-300">
               <div class="flex justify-between items-start">
                 <div>
-                  <p class="font-bold text-sm text-gray-200"><%= review.name %></p>
-                  <p class="text-[10px] text-gray-500 font-semibold mt-0.5"><%= new Date(review.date).toLocaleDateString() %></p>
+                  <p class="font-bold text-sm text-gray-200"><%= review.user?.name || review.name || 'Verified Athlete' %></p>
+                  <p class="text-[10px] text-gray-500 font-semibold mt-0.5"><%= new Date(review.createdAt || review.date || Date.now()).toLocaleDateString() %></p>
                 </div>
                 <div class="flex text-yellow-400 text-xs">
-                  <i class="ri-star-fill"></i>
-                  <i class="ri-star-fill"></i>
-                  <i class="ri-star-fill"></i>
-                  <i class="ri-star-fill"></i>
-                  <i class="ri-star-fill"></i>
+                  <% const stars = Math.max(1, Math.min(5, Number(review.rating) || 5)); %>
+                  <% for (let s = 1; s <= 5; s++) { %>
+                    <i class="<%= s <= stars ? 'ri-star-fill' : 'ri-star-line text-gray-600' %>"></i>
+                  <% } %>
                 </div>
               </div>
               <p class="text-gray-400 text-xs leading-relaxed"><%= review.comment %></p>
@@ -157,7 +182,7 @@
           <% }) %>
         <% } else { %>
           <div class="col-span-2 text-center py-6 text-gray-500 text-xs font-semibold uppercase tracking-wider border border-dashed border-gray-900 rounded-xl">
-            No athlete testimonials logged yet for this formula.
+            No athlete testimonials logged yet for this formula. Be the first to review!
           </div>
         <% } %>
       </div>
@@ -165,13 +190,13 @@
 
     <!-- Related Products -->
     <div class="glass-panel p-8 rounded-2xl border border-gray-800 shadow-xl space-y-6">
-      <h2 class="text-xl font-bold tracking-wider text-white border-l-3 border-yellow-400 pl-3">RECOMMENDED FORMULATIONS</h2>
-      
+      <h2 class="text-xl font-bold tracking-wider text-white border-l-4 border-yellow-400 pl-3">RECOMMENDED FORMULATIONS</h2>
+
       <div class="grid grid-cols-2 md:grid-cols-4 gap-6">
-        <% proteins.forEach(rp => { %>
+        <% (proteins || []).forEach(rp => { %>
           <a href="/show/this/product/<%= rp._id %>" class="cyber-card group bg-black/30 border border-gray-900 rounded-xl p-4 flex flex-col justify-between hover:border-yellow-400 hover:shadow-[0_0_15px_rgba(245,197,24,0.08)] transition-all duration-300">
             <div class="aspect-square relative overflow-hidden bg-black/20 rounded-lg p-2 mb-3 flex items-center justify-center">
-              <img src="<%= rp.image %>" alt="<%= rp.name %>" class="max-h-full object-contain group-hover:scale-105 transition-transform duration-500" />
+              <img src="<%= rp.image || '/images/logo.png' %>" alt="<%= rp.name %>" class="max-h-full object-contain group-hover:scale-105 transition-transform duration-500" />
             </div>
             <div>
               <p class="font-bold text-xs text-gray-200 group-hover:text-yellow-400 transition-colors leading-snug"><%= rp.name %></p>
@@ -187,164 +212,210 @@
   <%- include('components/footer.ejs') %>
 
   <script>
-    const flavours = <%- JSON.stringify(product.flavour) %>;
-    let selectedFlavour = flavours[0];
-    let selectedSize = selectedFlavour.sizes[0];
+    const flavours = <%- JSON.stringify(flavourList) %>;
+    if (flavours.length > 0) {
+      let selectedFlavour = flavours[0];
+      let selectedSize = (selectedFlavour.sizes && selectedFlavour.sizes[0]) || null;
 
-    const mainImage = document.getElementById('main-image');
-    const priceDisplay = document.getElementById('selected-price');
-    const qtyInput = document.getElementById('quantity');
-    const sizeOptions = document.getElementById('size-options');
-    const thumbnailContainer = document.getElementById('thumbnail-container');
+      const mainImage = document.getElementById('main-image');
+      const priceDisplay = document.getElementById('selected-price');
+      const qtyInput = document.getElementById('quantity');
+      const sizeOptions = document.getElementById('size-options');
+      const thumbnailContainer = document.getElementById('thumbnail-container');
 
-    function getDynamicFlavorStyles(flavorName, isActive = false) {
-      const fn = flavorName.toLowerCase();
-      let border = 'border-gray-800';
-      let text = 'text-gray-400 hover:text-white hover:border-gray-600 bg-transparent';
-      
-      if (fn.includes('choc')) {
-        if (isActive) {
-          border = 'border-[#8b5a2b]';
-          text = 'text-[#d2b48c] bg-[#8b5a2b]/15 shadow-[0_0_12px_rgba(139,90,43,0.3)] active flavor-choc';
+      function getDynamicFlavorStyles(flavorName, isActive = false) {
+        const fn = (flavorName || '').toLowerCase();
+        let border = 'border-gray-800';
+        let text = 'text-gray-400 hover:text-white hover:border-gray-600 bg-transparent';
+
+        if (fn.includes('choc')) {
+          if (isActive) {
+            border = 'border-[#8b5a2b]';
+            text = 'text-[#d2b48c] bg-[#8b5a2b]/15 shadow-[0_0_12px_rgba(139,90,43,0.3)] active flavor-choc';
+          } else {
+            text = 'text-gray-400 hover:text-[#d2b48c] hover:border-[#8b5a2b] hover:bg-[#8b5a2b]/5';
+          }
+        } else if (fn.includes('straw') || fn.includes('berry')) {
+          if (isActive) {
+            border = 'border-pink-500';
+            text = 'text-pink-300 bg-pink-500/10 shadow-[0_0_12px_rgba(255,0,127,0.3)] active flavor-straw';
+          } else {
+            text = 'text-gray-400 hover:text-pink-300 hover:border-pink-500 hover:bg-pink-500/5';
+          }
+        } else if (fn.includes('apple') || fn.includes('lime') || fn.includes('mint')) {
+          if (isActive) {
+            border = 'border-green-500';
+            text = 'text-green-300 bg-green-500/10 shadow-[0_0_12px_rgba(57,255,20,0.3)] active flavor-apple';
+          } else {
+            text = 'text-gray-400 hover:text-green-300 hover:border-green-500 hover:bg-green-500/5';
+          }
         } else {
-          border = 'border-gray-800';
-          text = 'text-gray-400 hover:text-[#d2b48c] hover:border-[#8b5a2b] hover:bg-[#8b5a2b]/5';
+          if (isActive) {
+            border = 'border-yellow-500';
+            text = 'text-yellow-300 bg-yellow-500/10 shadow-[0_0_12px_rgba(245,197,24,0.3)] active flavor-mango';
+          } else {
+            text = 'text-gray-400 hover:text-yellow-300 hover:border-yellow-500 hover:bg-yellow-500/5';
+          }
         }
-      } else if (fn.includes('straw') || fn.includes('berry')) {
-        if (isActive) {
-          border = 'border-pink-500';
-          text = 'text-pink-300 bg-pink-500/10 shadow-[0_0_12px_rgba(255,0,127,0.3)] active flavor-straw';
-        } else {
-          border = 'border-gray-800';
-          text = 'text-gray-400 hover:text-pink-300 hover:border-pink-500 hover:bg-pink-500/5';
-        }
-      } else if (fn.includes('apple') || fn.includes('lime') || fn.includes('mint')) {
-        if (isActive) {
-          border = 'border-green-500';
-          text = 'text-green-300 bg-green-500/10 shadow-[0_0_12px_rgba(57,255,20,0.3)] active flavor-apple';
-        } else {
-          border = 'border-gray-800';
-          text = 'text-gray-400 hover:text-green-300 hover:border-green-500 hover:bg-green-500/5';
-        }
-      } else {
-        if (isActive) {
-          border = 'border-yellow-500';
-          text = 'text-yellow-300 bg-yellow-500/10 shadow-[0_0_12px_rgba(245,197,24,0.3)] active flavor-mango';
-        } else {
-          border = 'border-gray-800';
-          text = 'text-gray-400 hover:text-yellow-300 hover:border-yellow-500 hover:bg-yellow-500/5';
-        }
+        return { border, text };
       }
-      return { border, text };
-    }
 
-    function renderSizes(sizes) {
-      sizeOptions.innerHTML = sizes.map((size, idx) => {
-        const cls = idx === 0 ? 'bg-yellow-400/15 border-yellow-400 text-yellow-400 shadow-[0_0_12px_rgba(245,197,24,0.15)]' : 'border-gray-800 text-gray-400 hover:text-white hover:border-gray-600 bg-[#0d0e15]/40';
-        return `
-          <div class="size-option border text-xs font-bold uppercase tracking-wider px-4.5 py-2.5 rounded-lg cursor-pointer transition-all duration-300 ${cls}"
-            data-size="${size.size}" data-price="${size.price}">
-            ${size.size} - ₹${size.price}
-          </div>
-        `;
-      }).join('');
-    }
+      function renderSizes(sizes) {
+        sizeOptions.innerHTML = '';
+        (sizes || []).forEach((size, idx) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          const cls = idx === 0
+            ? 'bg-yellow-400/15 border-yellow-400 text-yellow-400 shadow-[0_0_12px_rgba(245,197,24,0.15)]'
+            : 'border-gray-800 text-gray-400 hover:text-white hover:border-gray-600 bg-[#0d0e15]/40';
+          btn.className = `size-option border text-xs font-bold uppercase tracking-wider px-4 py-2.5 rounded-lg cursor-pointer transition-all duration-300 ${cls}`;
+          btn.dataset.size = size.size;
+          btn.dataset.price = size.price;
+          btn.textContent = `${size.size} - ₹${size.price}`;
+          sizeOptions.appendChild(btn);
+        });
+      }
 
-    function renderThumbnails(images) {
-      thumbnailContainer.innerHTML = images.map((img, i) => {
-        const cls = i === 0 ? 'border-yellow-400 shadow-[0_0_10px_rgba(245,197,24,0.15)]' : '';
-        return `
-          <div class="w-20 h-20 shrink-0 bg-black/40 border border-gray-800 hover:border-yellow-400 rounded-lg p-1.5 cursor-pointer transition-all duration-300 thumbnail-wrapper ${cls}">
-            <img src="${img}" class="w-full h-full object-contain thumbnail" />
-          </div>
-        `;
-      }).join('');
-    }
+      function renderThumbnails(images) {
+        const list = images && images.length > 0 ? images : ['<%= product.image || "/images/logo.png" %>'];
+        thumbnailContainer.innerHTML = '';
+        list.forEach((img, i) => {
+          const wrap = document.createElement('div');
+          const cls = i === 0 ? 'border-yellow-400 shadow-[0_0_10px_rgba(245,197,24,0.15)]' : '';
+          wrap.className = `w-20 h-20 shrink-0 bg-black/40 border border-gray-800 hover:border-yellow-400 rounded-lg p-1.5 cursor-pointer transition-all duration-300 thumbnail-wrapper ${cls}`;
+          const image = document.createElement('img');
+          image.src = img;
+          image.alt = 'Product thumbnail';
+          image.className = 'w-full h-full object-contain thumbnail';
+          wrap.appendChild(image);
+          thumbnailContainer.appendChild(wrap);
+        });
+      }
 
-    document.getElementById('flavour-buttons').addEventListener('click', e => {
-      const btn = e.target.closest('.flavour-btn');
-      if (btn) {
-        const index = parseInt(btn.dataset.index);
+      document.getElementById('flavour-buttons')?.addEventListener('click', (e) => {
+        const btn = e.target.closest('.flavour-btn');
+        if (!btn) return;
+        const index = parseInt(btn.dataset.index, 10);
         selectedFlavour = flavours[index];
-        selectedSize = selectedFlavour.sizes[0];
+        selectedSize = (selectedFlavour.sizes && selectedFlavour.sizes[0]) || null;
 
-        // Reset all flavor buttons
-        document.querySelectorAll('.flavour-btn').forEach(b => {
-          const name = b.dataset.flavorName;
-          const styles = getDynamicFlavorStyles(name, false);
-          b.className = `flavour-btn text-xs font-semibold px-4.5 py-2.5 rounded-lg border uppercase tracking-wider transition-all duration-300 ${styles.border} ${styles.text}`;
+        document.querySelectorAll('.flavour-btn').forEach((b) => {
+          const styles = getDynamicFlavorStyles(b.dataset.flavorName, false);
+          b.className = `flavour-btn text-xs font-semibold px-4 py-2.5 rounded-lg border uppercase tracking-wider transition-all duration-300 ${styles.border} ${styles.text}`;
         });
 
-        // Set active style for selected
-        const activeName = btn.dataset.flavorName;
-        const activeStyles = getDynamicFlavorStyles(activeName, true);
-        btn.className = `flavour-btn text-xs font-semibold px-4.5 py-2.5 rounded-lg border uppercase tracking-wider transition-all duration-300 ${activeStyles.border} ${activeStyles.text}`;
+        const activeStyles = getDynamicFlavorStyles(btn.dataset.flavorName, true);
+        btn.className = `flavour-btn text-xs font-semibold px-4 py-2.5 rounded-lg border uppercase tracking-wider transition-all duration-300 ${activeStyles.border} ${activeStyles.text}`;
 
-        mainImage.src = selectedFlavour.images[0];
-        renderSizes(selectedFlavour.sizes);
-        renderThumbnails(selectedFlavour.images);
-        priceDisplay.innerText = selectedSize.price;
-      }
-    });
+        const imgs = selectedFlavour.images && selectedFlavour.images.length > 0
+          ? selectedFlavour.images
+          : ['<%= product.image || "/images/logo.png" %>'];
+        mainImage.src = imgs[0];
+        renderSizes(selectedFlavour.sizes || []);
+        renderThumbnails(imgs);
+        if (selectedSize) priceDisplay.innerText = selectedSize.price;
+      });
 
-    sizeOptions.addEventListener('click', e => {
-      const opt = e.target.closest('.size-option');
-      if (opt) {
-        document.querySelectorAll('.size-option').forEach(el => {
-          el.className = 'size-option border text-xs font-bold uppercase tracking-wider px-4.5 py-2.5 rounded-lg cursor-pointer transition-all duration-300 border-gray-800 text-gray-400 hover:text-white hover:border-gray-600 bg-[#0d0e15]/40';
+      sizeOptions?.addEventListener('click', (e) => {
+        const opt = e.target.closest('.size-option');
+        if (!opt) return;
+        document.querySelectorAll('.size-option').forEach((el) => {
+          el.className = 'size-option border text-xs font-bold uppercase tracking-wider px-4 py-2.5 rounded-lg cursor-pointer transition-all duration-300 border-gray-800 text-gray-400 hover:text-white hover:border-gray-600 bg-[#0d0e15]/40';
         });
-        opt.className = 'size-option border text-xs font-bold uppercase tracking-wider px-4.5 py-2.5 rounded-lg cursor-pointer transition-all duration-300 bg-yellow-400/15 border-yellow-400 text-yellow-400 shadow-[0_0_12px_rgba(245,197,24,0.15)]';
+        opt.className = 'size-option border text-xs font-bold uppercase tracking-wider px-4 py-2.5 rounded-lg cursor-pointer transition-all duration-300 bg-yellow-400/15 border-yellow-400 text-yellow-400 shadow-[0_0_12px_rgba(245,197,24,0.15)]';
 
         selectedSize = {
           size: opt.dataset.size,
-          price: opt.dataset.price
+          price: opt.dataset.price,
         };
         priceDisplay.innerText = selectedSize.price;
-      }
-    });
+      });
 
-    thumbnailContainer.addEventListener('click', e => {
-      const wrap = e.target.closest('.thumbnail-wrapper');
-      if (wrap) {
-        document.querySelectorAll('.thumbnail-wrapper').forEach(w => {
+      thumbnailContainer?.addEventListener('click', (e) => {
+        const wrap = e.target.closest('.thumbnail-wrapper');
+        if (!wrap) return;
+        document.querySelectorAll('.thumbnail-wrapper').forEach((w) => {
           w.classList.remove('border-yellow-400', 'shadow-[0_0_10px_rgba(245,197,24,0.15)]');
         });
         wrap.classList.add('border-yellow-400', 'shadow-[0_0_10px_rgba(245,197,24,0.15)]');
         mainImage.src = wrap.querySelector('img').src;
-      }
-    });
+      });
 
-    document.getElementById('decrease').onclick = () => {
-      if (qtyInput.value > 1) qtyInput.value--;
-    };
-    document.getElementById('increase').onclick = () => {
-      qtyInput.value++;
-    };
+      document.getElementById('decrease')?.addEventListener('click', () => {
+        if (Number(qtyInput.value) > 1) qtyInput.value = Number(qtyInput.value) - 1;
+      });
+      document.getElementById('increase')?.addEventListener('click', () => {
+        qtyInput.value = (Number(qtyInput.value) || 1) + 1;
+      });
 
-    document.getElementById('add-to-cart-btn').onclick = async () => {
-      const payload = {
-        productId: "<%= product._id %>",
-        flavour: selectedFlavour.flavour,
-        size: selectedSize.size,
-        price: selectedSize.price,
-        quantity: qtyInput.value
-      };
-      try {
-        const res = await fetch('/add/to/cart', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload)
-        });
-        const result = await res.json();
-        if (result.success) {
-          alert("✅ Added to cart successfully!");
-        } else {
-          alert("❌ Failed to add to cart.");
+      const addBtn = document.getElementById('add-to-cart-btn');
+      addBtn?.addEventListener('click', async () => {
+        if (!selectedFlavour || !selectedSize) {
+          window.showToast('Please select a flavour and package size.', 'warning');
+          return;
         }
-      } catch (err) {
-        alert("❌ Server error adding to cart.");
-      }
-    };
+
+        const originalLabel = addBtn.textContent;
+        addBtn.disabled = true;
+        addBtn.textContent = 'Adding to Cart...';
+
+        const payload = {
+          productId: "<%= product._id %>",
+          flavour: selectedFlavour.flavour,
+          size: selectedSize.size,
+          price: selectedSize.price,
+          quantity: qtyInput.value,
+        };
+
+        try {
+          const res = await fetch('/add/to/cart', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'Accept': 'application/json',
+            },
+            body: JSON.stringify(payload),
+          });
+          const result = await res.json();
+
+          if (res.status === 401 || result.requiresAuth) {
+            window.showToast({
+              title: 'Sign In Required',
+              message: 'Please sign in to add supplements to your cart.',
+              type: 'info',
+              duration: 5000,
+              action: {
+                label: 'Sign In',
+                href: `/user/login?redirect=${encodeURIComponent(window.location.pathname)}`,
+              },
+            });
+            return;
+          }
+
+          if (res.ok && result.success) {
+            const badge = document.getElementById('nav-cart-badge');
+            if (badge && typeof result.cartCount === 'number') {
+              badge.textContent = result.cartCount;
+              badge.classList.remove('bg-gray-800', 'text-gray-300');
+              badge.classList.add('bg-yellow-400', 'text-black');
+            }
+            window.showToast({
+              title: 'Added to Cart',
+              message: `${selectedFlavour.flavour} (${selectedSize.size}) added to your cart.`,
+              type: 'success',
+              action: { label: 'View Cart', href: '/my/cart' },
+            });
+          } else {
+            window.showToast(result.message || 'Failed to add to cart.', 'error');
+          }
+        } catch (err) {
+          window.showToast('Unable to connect to the store right now. Please try again.', 'error');
+        } finally {
+          addBtn.disabled = false;
+          addBtn.textContent = originalLabel;
+        }
+      });
+    }
   </script>
 
 </body>

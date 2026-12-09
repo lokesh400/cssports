@@ -1,74 +1,109 @@
-// module.exports.isLoggedIn = (req, res, next) => {
-//     if (!req.isAuthenticated()) {
-//         req.session.redirectUrl = req.originalUrl;
-//         return res.redirect("/user/login");
-//     }
-//     next();
-// };
+function isJsonRequest(req) {
+  const accept = req.headers.accept || "";
+  const contentType = req.headers["content-type"] || "";
+  return (
+    req.xhr ||
+    accept.includes("application/json") ||
+    contentType.includes("application/json")
+  );
+}
 
-// module.exports.saveRedirectUrl = (req, res, next) => {
-//     if (req.session.redirectUrl) {
-//         res.locals.RedirectUrl = req.session.redirectUrl;
-//     }
-//     next();
-// };
+function isSafeRedirect(url) {
+  if (typeof url !== "string") return false;
+  const trimmed = url.trim();
+  if (!trimmed.startsWith("/") || trimmed.startsWith("//")) return false;
+  if (
+    trimmed.startsWith("/user/login") ||
+    trimmed.startsWith("/user/signup") ||
+    trimmed.startsWith("/user/logout")
+  ) {
+    return false;
+  }
+  return true;
+}
+
+module.exports.isSafeRedirect = isSafeRedirect;
+module.exports.isJsonRequest = isJsonRequest;
 
 module.exports.isLoggedIn = (req, res, next) => {
-    if (!req.isAuthenticated()) {
-        console.log('User not authenticated. Saving redirect URL:', req.originalUrl);
-        req.session.redirectUrl = req.originalUrl; // Save original URL
-        return res.redirect("/user/login");
+  if (!req.isAuthenticated()) {
+    if (isJsonRequest(req)) {
+      return res.status(401).json({
+        success: false,
+        requiresAuth: true,
+        loginUrl: "/user/login",
+        message: "Please sign in to continue.",
+      });
     }
-    next();
+    if (req.method === "GET" && isSafeRedirect(req.originalUrl)) {
+      req.session.redirectUrl = req.originalUrl;
+    }
+    req.flash("info_msg", "Please sign in to continue.");
+    return res.redirect("/user/login");
+  }
+  next();
 };
 
-
 module.exports.saveRedirectUrl = (req, res, next) => {
-    if (req.session.redirectUrl) {
-        console.log('Moving redirect URL from session to locals:', req.session.redirectUrl);
-        res.locals.RedirectUrl = req.session.redirectUrl;
-        delete req.session.redirectUrl; // Clear session value
-    }
-    next();
+  if (req.session && isSafeRedirect(req.session.redirectUrl)) {
+    res.locals.RedirectUrl = req.session.redirectUrl;
+  }
+  next();
 };
 
 module.exports.ensureAuthenticated = (req, res, next) => {
-    if (req.isAuthenticated()) {
-        return next();
-    }
-    req.flash('error_msg', 'Please log in to continue.');
-    res.redirect('/user/login');
+  if (req.isAuthenticated()) {
+    return next();
+  }
+  if (isJsonRequest(req)) {
+    return res.status(401).json({
+      success: false,
+      requiresAuth: true,
+      loginUrl: "/user/login",
+      message: "Please sign in to continue.",
+    });
+  }
+  if (req.method === "GET" && isSafeRedirect(req.originalUrl)) {
+    req.session.redirectUrl = req.originalUrl;
+  }
+  req.flash("info_msg", "Please sign in to continue.");
+  res.redirect("/user/login");
 };
 
 module.exports.isAdmin = (req, res, next) => {
-    if (req.isAuthenticated() && req.user.role === "admin") {
-        return next();
-    }
+  if (req.isAuthenticated() && req.user && req.user.role === "admin") {
+    return next();
+  }
 
-    // Send an error response with a 403 (Forbidden) status code
-    res.status(403).json({
-        success: false,
-        error: {
-            code: 403,
-            message: "Access denied: Admins only.",
-        },
+  if (isJsonRequest(req)) {
+    return res.status(403).json({
+      success: false,
+      error: {
+        code: 403,
+        message: "Access denied: Admins only.",
+      },
+      message: "Access denied: Admins only.",
     });
+  }
+
+  req.flash("error_msg", "Access denied: Administrator privileges required.");
+  return res.redirect("/");
 };
 
 module.exports.hasAddress = (req, res, next) => {
-    if (req.isAuthenticated() && req.user) {
-        const { address, mobile } = req.user;
-        const isAddressValid =
-            address &&
-            address.street &&
-            address.city &&
-            address.state &&
-            address.pincode;
-        const hasMobile = !!mobile;
-        if (isAddressValid && hasMobile) {
-            return next();
-        }
+  if (req.isAuthenticated() && req.user) {
+    const { address, mobile, contactNumber } = req.user;
+    const isAddressValid =
+      address &&
+      address.street &&
+      address.city &&
+      address.state &&
+      address.pincode;
+    const hasMobile = Boolean(mobile || contactNumber);
+    if (isAddressValid && hasMobile) {
+      return next();
     }
-    return res.redirect('/add-address');
+  }
+  req.flash("info_msg", "Please add your delivery address before checkout.");
+  return res.redirect("/add-address");
 };
-

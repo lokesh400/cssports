@@ -114,12 +114,22 @@
         });
 
         function printPendingOrders() {
+            const pendingRows = Array.from(document.querySelectorAll(".order-row[data-status='pending']"));
+            if (pendingRows.length === 0) {
+                window.showToast("No pending orders found for printing.", "warning");
+                return;
+            }
+
             let pendingOrders = [];
             let printWindow = window.open('', '_blank');
+            if (!printWindow) {
+                window.showToast("Pop-up blocked. Please allow pop-ups to print manifests.", "error");
+                return;
+            }
             printWindow.document.write('<html><head><title>Print QR Codes</title></head><body>');
             printWindow.document.write('<h2>Pending Orders QR Codes</h2>');
 
-            document.querySelectorAll(".order-row[data-status='pending']").forEach(row => {
+            pendingRows.forEach(row => {
                 let orderId = row.cells[0].innerText.trim();
                 let customer = row.cells[1].innerText.trim();
                 let qrCanvas = row.querySelector(".qr-wrapper canvas");
@@ -140,25 +150,24 @@
             printWindow.onload = function () {
                 printWindow.print();
                 printWindow.onafterprint = function () {
-                    if (pendingOrders.length > 0) {
-                        fetch("/admin/orders/mark-printed", {
-                            method: "POST",
-                            headers: { "Content-Type": "application/json" },
-                            body: JSON.stringify({ orderIds: pendingOrders })
-                        })
-                        .then(response => response.json())
-                        .then(data => {
-                            if (data.success) {
-                                alert("Orders marked as printed successfully.");
-                                location.reload();
-                            } else {
-                                alert("Error updating orders: " + data.message);
-                            }
-                        })
-                        .catch(error => console.error("Error:", error));
-                    } else {
-                        alert("No pending orders found for printing.");
-                    }
+                    fetch("/admin/print/orders/mark-printed", {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({ orderIds: pendingOrders })
+                    })
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.success) {
+                            window.showToast("Orders marked as printed successfully.", "success");
+                            setTimeout(() => location.reload(), 900);
+                        } else {
+                            window.showToast("Error updating orders: " + (data.message || "Unknown error"), "error");
+                        }
+                    })
+                    .catch(error => {
+                        console.error("Error:", error);
+                        window.showToast("Failed to update printed status.", "error");
+                    });
                 };
             };
         }

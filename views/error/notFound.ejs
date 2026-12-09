@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title || 'Page Not Found' %> - CS Sports &amp; Nutrition</title>
+  <link rel="icon" type="image/png" href="/images/logo.png">
+
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+
+  <script src="https://cdn.tailwindcss.com/3.4.16"></script>
+  <link rel="stylesheet" href="/styles/index.css">
+</head>
+
+<body class="bg-[#060609] text-gray-100 cyber-grid min-h-screen flex flex-col relative overflow-x-hidden">
+  <header class="fixed top-0 left-0 w-full z-50">
+    <%- include('../components/navbar.ejs') %>
+  </header>
+
+  <main class="flex-1 flex items-center justify-center px-6 py-20 relative z-10" style="margin-top: 80px;">
+    <div class="glass-panel max-w-md w-full p-8 rounded-2xl border border-gray-800/80 text-center space-y-6 shadow-2xl">
+      <div class="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-yellow-400/10 border border-yellow-400/30 text-yellow-400 text-2xl font-extrabold font-mono">
+        <%= statusCode || 404 %>
+      </div>
+      <div class="space-y-2">
+        <h1 class="text-xl font-extrabold text-white uppercase tracking-wide"><%= title || 'Page Not Found' %></h1>
+        <p class="text-xs text-gray-400 leading-relaxed"><%= message || 'The requested page could not be found.' %></p>
+      </div>
+      <div class="flex flex-col sm:flex-row gap-3 pt-2">
+        <a href="/" class="cyber-btn-gold flex-1 py-3 rounded-lg text-xs font-bold uppercase tracking-widest">
+          Back Home
+        </a>
+        <a href="/all/products" class="cyber-btn-outline flex-1 py-3 rounded-lg text-xs font-bold uppercase tracking-widest">
+          All Products
+        </a>
+      </div>
+    </div>
+  </main>
+
+  <%- include('../components/footer.ejs') %>
+</body>
+</html>
