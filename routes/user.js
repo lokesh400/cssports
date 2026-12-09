@@ -253,7 +253,7 @@ router.post("/add/new/query", async (req, res) => {
 
     try {
       await sendEmail({
-        to: process.env.BREVO_SENDER_EMAIL || "official.csnutrition@gmail.com",
+        to: process.env.ADMIN_EMAIL || "official.csnutrition@gmail.com",
         subject: "New Support Query Received - CS Sports & Nutrition",
         html: `
           <h2>New Query Submitted</h2>
